@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>D5 详解 · Context Management &amp; Reliability（上下文管理与可靠性）</title>
+<style>
+:root{--bg:#fff;--fg:#1f2328;--muted:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--accent:#0969da;--quote:#eaf2fb;--code:#eff1f3}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1117;--fg:#e6edf3;--muted:#9198a1;--line:#3d444d;--soft:#151b23;--accent:#4493f8;--quote:#14233a;--code:#262c36}}
+:root[data-theme="dark"]{--bg:#0d1117;--fg:#e6edf3;--muted:#9198a1;--line:#3d444d;--soft:#151b23;--accent:#4493f8;--quote:#14233a;--code:#262c36}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.75 -apple-system,BlinkMacSystemFont,"Hiragino Sans","PingFang SC","Noto Sans CJK SC","Segoe UI",sans-serif}
+.wrap{max-width:60rem;margin:0 auto;padding:1.5rem 16px 4rem}
+.nav{display:flex;flex-wrap:wrap;gap:.4rem .9rem;align-items:center;padding:.6rem 0 1rem;border-bottom:1px solid var(--line);margin-bottom:1.5rem;font-size:.9rem}
+.nav a{color:var(--accent);text-decoration:none}.nav a:hover{text-decoration:underline}
+.nav .cur{font-weight:700;color:var(--fg)}
+.nav button{margin-left:auto;background:var(--soft);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:.25rem .7rem;cursor:pointer;font:inherit}
+h1,h2,h3,h4{line-height:1.35;margin:2rem 0 .8rem;scroll-margin-top:1rem}
+h1{font-size:1.9rem;border-bottom:1px solid var(--line);padding-bottom:.4rem;margin-top:.5rem}
+h2{font-size:1.45rem;border-bottom:1px solid var(--line);padding-bottom:.3rem}
+h3{font-size:1.2rem}h4{font-size:1.05rem}
+a{color:var(--accent)}
+p,ul,ol,blockquote,table,pre,details{margin:0 0 1rem}
+li{margin:.2rem 0}
+blockquote{margin-left:0;padding:.6rem 1rem;background:var(--quote);border-left:4px solid var(--accent);border-radius:0 6px 6px 0;color:var(--fg)}
+blockquote p:last-child{margin-bottom:0}
+code{background:var(--code);padding:.15em .4em;border-radius:5px;font:.88em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+pre{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:1rem;overflow-x:auto;line-height:1.5}
+pre code{background:none;padding:0;font-size:.85rem}
+.tbl{overflow-x:auto;margin:0 0 1rem}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--line);padding:.45rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--soft)}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--soft) 55%,transparent)}
+hr{border:0;border-top:1px solid var(--line);margin:2rem 0}
+details{border:1px solid var(--line);border-radius:8px;padding:.5rem 1rem;background:var(--soft)}
+summary{cursor:pointer;font-weight:600;color:var(--accent)}
+details[open] summary{margin-bottom:.5rem}
+input[type=checkbox]{margin-right:.4rem}
+li:has(>input[type=checkbox]){list-style:none;margin-left:-1.2rem}
+@media (max-width:600px){body{font-size:15px}h1{font-size:1.5rem}h2{font-size:1.25rem}}
+@media print{.nav button{display:none}details{border:0;background:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="nav"><a href="../README.html">README</a><a href="../01-核心考点详解.html">01 核心考点</a><a href="../02-场景与答题技巧.html">02 场景与技巧</a><a href="../03-练习题库.html">03 练习题库</a><a href="../progress.html">进度</a><a href="../review_report.html">审查报告</a><a href="../study/D1-智能体架构与编排-详解.html">D1</a><a href="../study/D2-工具设计与MCP集成-详解.html">D2</a><a href="../study/D3-ClaudeCode配置与工作流-详解.html">D3</a><a href="../study/D4-提示工程与结构化输出-详解.html">D4</a><span class="cur">D5</span><button id="t" type="button" aria-label="切换主题">◐ 主题</button></nav>
+<main>
+<h1 id="p">D5 详解 · Context Management &amp; Reliability（上下文管理与可靠性）</h1>
+<blockquote>
+<p><strong>权重 15% · 约 9 题</strong>
+<strong>主考场景</strong>：六大场景都含 D5 成分，尤以场景 1（客服）、2（代码生成）、3（研究）、6（抽取）为甚
+<strong>定位</strong>：权重最小，但<strong>概念贯穿所有场景</strong>——错误处理、升级、人工审核在每个场景的题里都会出现。D5 是&quot;常识题&quot;区：概念懂了，分就拿了。
+<strong>对照来源</strong>：本册已按官方 Exam Guide v1.1 的 Domain 5（任务陈述 5.1–5.6）与 §9 样题核对；各节&quot;📌 官方补充&quot;为官方明确列出的知识点与技能。</p>
+</blockquote>
+<hr>
+<h2 id="h2">0. 本领域总览</h2>
+<p><strong>考什么</strong>：怎么让智能体系统<strong>长期可靠</strong>地工作——不丢关键信息、该升级时升级、错误正确传播、知道什么时候找人、结论可溯源。</p>
+<p><strong>核心思维</strong>：<strong>可靠性 = 规则 + 结构 + 校准</strong>，而不是指望模型&quot;自己记得住、自己靠谱&quot;。</p>
+<p><strong>题型特征</strong>：本领域错误答案集中在模式 <strong>3（情绪/自信度触发）、6（事后告警）、8（隐藏失败）、9（一步失败全盘停）、10（推给人）</strong>。</p>
+<p><strong>两个&quot;最小修复&quot;提醒</strong>（官方样题的共同逻辑）：</p>
+<ul>
+<li>问题是&quot;判断边界不清&quot;（如该升级的不升、不该升级的升了）→ 第一步是<strong>在系统提示里写明确标准 + few-shot</strong>，而不是先上分类器/情绪分析/信心分数这类额外基础设施。</li>
+<li>问题是&quot;必须保证的顺序/规则&quot;（如金融操作前必须验证身份）→ 才是代码层强制（见 D1）。</li>
+</ul>
+<hr>
+<h2 id="h2">5.1 管理对话上下文以保留关键信息（任务陈述 5.1）</h2>
+<h3 id="h3">是什么</h3>
+<p>长会话里，关键信息会因为<strong>渐进式摘要</strong>被磨掉、被<strong>中间位置</strong>淹没、被<strong>冗长的工具输出</strong>稀释。5.1 考的是：怎么让关键事实在整个会话里始终可用。</p>
+<h3 id="h3">三个问题</h3>
+<ol>
+<li><strong>Lost in the middle（中间丢失）</strong>：模型能稳定处理长输入的<strong>开头和结尾</strong>，中部的发现容易被漏掉</li>
+<li><strong>渐进式摘要（progressive summarization）的风险</strong>：反复压缩历史时，<strong>金额、百分比、日期、客户明确说过的期望</strong>会被压成含糊的话（如&quot;$247.50、30 天内可退&quot;变成&quot;最近有个退款问题&quot;）</li>
+<li><strong>工具结果累积</strong>：工具输出占用的 token 与其相关性不成比例（如一次订单查询返回 40+ 个字段，实际只需要 5 个）</li>
+</ol>
+<h3 id="h3">对策（必考）</h3>
+<div class="tbl"><table><thead><tr>
+<th>对策</th>
+<th>机制</th>
+</tr>
+</thead><tbody><tr>
+<td><strong>&quot;case facts&quot;持久事实块</strong></td>
+<td>把交易类事实（金额、日期、订单号、状态）提取出来，放进一个<strong>每次请求都带上、位于摘要历史之外</strong>的块；摘要怎么压缩都动不到它</td>
+</tr>
+<tr>
+<td><strong>结构化问题数据层</strong>（多问题会话）</td>
+<td>一个会话里有多个问题时，把每个问题的订单号、金额、状态提取到独立的上下文层，别混在叙述里</td>
+</tr>
+<tr>
+<td><strong>修剪冗长工具输出</strong></td>
+<td>工具结果进入上下文<strong>之前</strong>，只保留与任务相关的字段（如订单查询只留退货相关字段）</td>
+</tr>
+<tr>
+<td><strong>关键摘要放开头 + 小标题分节</strong></td>
+<td>汇总多个输入时，把关键发现摘要放在最前面，细节用明确的小标题组织，缓解位置效应</td>
+</tr>
+<tr>
+<td><strong>子智能体输出带元数据</strong></td>
+<td>要求子智能体在结构化输出中带上日期、来源位置、方法背景，下游综合才准确</td>
+</tr>
+<tr>
+<td><strong>上游返回结构化数据而非长篇推理</strong></td>
+<td>下游上下文预算有限时，改造上游智能体返回要点、引用、相关度分数，而不是冗长内容和推理链</td>
+</tr>
+<tr>
+<td><strong>后续请求传完整对话历史</strong></td>
+<td>要保持对话连贯，API 后续请求必须带上完整的对话历史（模型本身无状态）</td>
+</tr>
+</tbody></table></div>
+<h3 id="h3">📌 官方补充（Exam Guide v1.1）</h3>
+<ul>
+<li><code>/compact</code> 是<strong>探索型长会话</strong>里，上下文被冗长的探索输出填满时用来压缩上下文的手段（见 5.4）。<strong>交易事实的保留</strong>靠的是 case facts 块，而不是指望 <code>/compact</code> 或摘要&quot;自觉保留&quot;。</li>
+<li>区分两类对策：<strong>保住关键事实</strong>（case facts 块、结构化数据层）与<strong>减少无用 token</strong>（修剪工具输出、上游返回结构化数据）。</li>
+</ul>
+<h3 id="h3">考点拆解</h3>
+<p>经典题：</p>
+<ul>
+<li>&quot;智能体忘了对话早期给出的订单号/金额&quot; → <strong>case facts 块 + 每次请求带上</strong>；错误 = &quot;在提示里提醒它记住&quot;（模式 2）、&quot;每隔几轮开新会话&quot;（全丢）、&quot;更大上下文窗口&quot;（模式 1，lost-in-the-middle 依然存在）。</li>
+<li>&quot;摘要后数字变得含糊&quot; → 把数字提取出来放进摘要之外的持久块；错误 = &quot;摘要得更频繁&quot;（更多压缩只会磨掉更多细节）。</li>
+</ul>
+<h3 id="h3">记忆点</h3>
+<blockquote>
+<p><strong>交易事实不靠摘要、不靠记忆，放进每次请求都带的 case facts 块；工具输出进上下文前先修剪。</strong></p>
+</blockquote>
+<hr>
+<h2 id="h2">5.2 升级与歧义消解模式（任务陈述 5.2）</h2>
+<h3 id="h3">升级触发器（必考）</h3>
+<div class="tbl"><table><thead><tr>
+<th>✓ 正确的触发依据</th>
+<th>✗ 不可靠的单独依据</th>
+</tr>
+</thead><tbody><tr>
+<td><strong>客户明确要求人工</strong> → 立即尊重，不先调查</td>
+<td>仅凭情绪/满意度分析判断升级</td>
+</tr>
+<tr>
+<td><strong>政策例外，或政策空白/未涉及</strong>（如政策只写了本站调价，客户要求竞品价格匹配）</td>
+<td>模型自评&quot;自信度低&quot;（自报信心分数未校准）</td>
+</tr>
+<tr>
+<td><strong>无法取得有意义的进展</strong>（同类错误重复、数据缺失无法继续）</td>
+<td>客户反复催促、对话轮数长</td>
+</tr>
+<tr>
+<td>复杂度本身<strong>不等于</strong>升级理由：简单问题即使客户不满，也先尝试解决</td>
+<td>用情绪分类器/单独分类模型当&quot;第一步&quot;（过度设计，绕过模型已有的理解力）</td>
+</tr>
+</tbody></table></div>
+<p><strong>为什么情绪/自信度不可靠</strong>：官方样题 Q3 的结论是——情绪与案件复杂度<strong>不相关</strong>（解决的是另一个问题），模型自报的信心分数<strong>校准很差</strong>（它在难题上本来就已经&quot;自信地&quot;判错）。因此它们<strong>不能单独</strong>作为触发器。</p>
+<h3 id="h3">📌 官方补充（Exam Guide v1.1）</h3>
+<ul>
+<li><strong>客户明确要求人工</strong>：<strong>立即</strong>转接，<strong>不要</strong>先尝试调查或解决。</li>
+<li><strong>客户只是不满，但问题在智能体能力范围内</strong>：先<strong>表示理解</strong>，同时提出解决方案；<strong>只有客户再次重申</strong>要人工时才升级。（&quot;明确要求人工 ≠ 表现出不满&quot;，两者处理不同。）</li>
+<li><strong>政策模糊或没覆盖该请求</strong>（policy gap）：升级，而不是自行编一个答案。</li>
+<li><strong>工具返回多个匹配客户</strong>：向用户<strong>索要更多识别信息</strong>（如邮箱、手机号后四位），<strong>不要</strong>用启发式规则挑一个——选错会造成账户误识别和错误退款。</li>
+<li><strong>判断边界不清</strong>（该升级的没升、不该升级的升了；样题中首次解决率只有 55%）：最有效的第一步是在<strong>系统提示里写明确的升级标准，并配 few-shot 示例</strong>展示&quot;何时升级、何时自主解决&quot;。分类器（需要标注数据与 ML 基础设施）、信心分数、情绪分析都是错答案。</li>
+</ul>
+<h3 id="h3">歧义消解</h3>
+<ul>
+<li><strong>低影响歧义</strong>：做合理假设 + 在输出中明示假设</li>
+<li><strong>高影响歧义</strong>（钱、身份、生产操作）：<strong>提出澄清问题</strong>，不猜；多个客户匹配时必须澄清</li>
+</ul>
+<h3 id="h3">交接摘要</h3>
+<p>升级给人工时，对方<strong>通常看不到完整对话记录</strong>，所以交接摘要必须自成一体：<strong>客户 ID、问题根因、涉及金额、已尝试的措施、建议的下一步</strong>。给原始聊天记录 = 把整理工作推给人（模式 10 变体）。</p>
+<h3 id="h3">记忆点</h3>
+<blockquote>
+<p><strong>要人工就立即给；不满先安抚并提出解决；政策没写就升级；多个匹配就追问；边界不清先写标准加示例。</strong></p>
+</blockquote>
+<hr>
+<h2 id="h2">5.3 多智能体系统中的错误传播（任务陈述 5.3）</h2>
+<h3 id="h3">正确形态（必背流程图）</h3>
+<pre><code>子智能体执行
+  ├─ 一过性故障（超时、短暂不可用）→ 先在子智能体内部本地恢复（限次重试）
+  ├─ 成功 → 返回结构化结果（ok）
+  ├─ 部分成功 → 返回 partial + 缺口说明
+  └─ 本地无法解决 → 返回结构化错误上下文（failed），绝不返回空成功
+        ↓
+Coordinator 按状态分支：
+  ├─ 可修复错误 → 修正查询后重试（限次）
+  ├─ 可换路径 → 换工具/子智能体/策略
+  ├─ 无法继续 → 升级人工（带交接摘要）
+  └─ 可降级 → 带着部分结果继续，并在最终结果中明示缺口
+</code></pre>
+<h3 id="h3">📌 官方补充（Exam Guide v1.1）</h3>
+<ul>
+<li><strong>结构化错误上下文</strong>应包含：<strong>失败类型、尝试过的查询、已有的部分结果、可能的替代方案</strong>——这样 coordinator 才能做出聪明的恢复决策（官方样题 Q8）。</li>
+<li><strong>访问失败 ≠ 有效的空结果</strong>：超时（需要重试决策）与&quot;查询成功但没有匹配&quot;（正常的空结果）是两回事，错误报告里必须区分，coordinator 才能做出对应决策。</li>
+<li><strong>一般化状态隐藏上下文</strong>：只返回&quot;search unavailable&quot;这类通用状态，coordinator 无法判断该重试、换查询还是接受缺口。</li>
+<li><strong>子智能体先本地恢复</strong>：一过性故障在子智能体内部处理，<strong>只把解决不了的错误</strong>（附带已尝试的内容和部分结果）上抛给 coordinator。</li>
+<li><strong>综合输出带&quot;覆盖度注记&quot;</strong>：标明哪些发现有充分来源支持，哪些主题领域因来源不可用而存在缺口。</li>
+</ul>
+<h3 id="h3">三个禁止（高频考点）</h3>
+<ol>
+<li><strong>失败 ≠ 空成功</strong>（模式 8）：工具失败却返回&quot;没找到数据&quot;（或把超时包装成成功的空结果），coordinator 会基于不完整信息继续——比报错更危险</li>
+<li><strong>局部失败 ≠ 全盘叫停</strong>（模式 9）：一个子任务失败不应中止整个工作流（把异常直接抛给顶层终止全部研究）</li>
+<li><strong>盲重试 ≠ 处理</strong>（模式 7）：永久性错误不重试；一过性故障才适合重试</li>
+</ol>
+<h3 id="h3">考点拆解</h3>
+<p>场景 1（客服）和场景 3（研究）都考这个：&quot;子智能体失败了但返回了看似正常的空结果&quot;或&quot;子智能体超时，如何把失败信息传回&quot; → 修复 = 结构化错误上下文（类型/查询/部分结果/替代方案）+ coordinator 分支处理。</p>
+<h3 id="h3">记忆点</h3>
+<blockquote>
+<p><strong>失败要显式、要带上下文；本地能救先本地救；空成功最危险；综合要标出缺口。</strong></p>
+</blockquote>
+<hr>
+<h2 id="h2">5.4 大型代码库探索中的上下文管理（任务陈述 5.4）</h2>
+<h3 id="h3">是什么</h3>
+<p>在长时间的代码库探索中，上下文会&quot;变钝&quot;，要用手段保护主会话并能从崩溃中恢复。</p>
+<h3 id="h3">考点要点</h3>
+<ul>
+<li><strong>上下文退化的症状</strong>：会话拉长后，模型开始给出前后不一致的回答，并且改说&quot;典型模式是……&quot;这类泛泛之谈，而不再引用前面发现的<strong>具体类和文件</strong></li>
+<li><strong>Scratchpad 文件</strong>：让智能体把关键发现写进文件，后续提问时回头查阅，对抗上下文退化</li>
+<li><strong>子智能体隔离冗长探索</strong>：针对具体问题（&quot;找出所有测试文件&quot;&quot;追踪退款流程的依赖&quot;）派生子智能体，主智能体只保留高层协调、只接收结论 + 关键文件位置</li>
+<li><strong>阶段之间先总结再派生</strong>：一个探索阶段结束后，总结关键发现，再把总结<strong>注入下一阶段子智能体的初始上下文</strong></li>
+<li><strong><code>/compact</code></strong>：探索型会话里上下文被冗长的发现输出填满时，用它压缩上下文占用</li>
+</ul>
+<h3 id="h3">📌 官方补充（Exam Guide v1.1）：崩溃恢复</h3>
+<pre><code>每个智能体在运行中把自己的状态导出到一个&quot;已知位置&quot;（结构化文件）
+        ↓ 进程崩溃
+Coordinator 重启，读取 manifest（清单：各智能体的状态文件及进度）
+        ↓
+把相应状态注入各智能体的提示 → 从中断处继续，而不是从头探索
+</code></pre>
+<p>要点：状态是<strong>结构化</strong>的、位置是<strong>约定好</strong>的、恢复靠 <strong>manifest</strong>。靠&quot;重放整个对话日志&quot;既贵又容易塞满上下文。</p>
+<p>（与 D2 的 2.5 工具选型对应；D5 视角强调的是<strong>上下文保护</strong>：别让探索过程撑爆主会话。D1 的 1.7 会话恢复/分叉也与此联动。）</p>
+<h3 id="h3">记忆点</h3>
+<blockquote>
+<p><strong>探索交给子智能体，发现写进 scratchpad，阶段间做摘要，崩溃靠 manifest 恢复。</strong></p>
+</blockquote>
+<hr>
+<h2 id="h2">5.5 人工审核工作流与置信度校准（任务陈述 5.5）</h2>
+<h3 id="h3">是什么</h3>
+<p>自动化抽取/决策系统什么时候可以减少人工复核？人工容量有限时，复核该花在哪？核心是：<strong>用数据证明可靠，而不是用一个漂亮的总数。</strong></p>
+<h3 id="h3">📌 官方核心（Exam Guide v1.1）</h3>
+<ol>
+<li><strong>整体准确率会掩盖局部弱点</strong>：总体 97% 的准确率，可能是某些文档类型或某些字段表现很差，被其他类型的高分平均掉了。</li>
+<li><strong>减少人工前，按文档类型和字段分段验证准确率</strong>，确认各个分段都稳定达标，才能自动化。</li>
+<li><strong>层化随机抽样（stratified random sampling）</strong>：对<strong>高置信度</strong>的抽取结果也持续抽样检查，用来测量实际错误率，并发现<strong>新出现的错误模式</strong>。</li>
+<li><strong>字段级置信度分数 + 带标签的验证集校准</strong>：让模型输出每个字段的置信度，再用<strong>带标注的验证集</strong>校准，据此设定人工复核的阈值。</li>
+<li><strong>把低置信度、或来源含糊/互相矛盾的抽取路由给人工</strong>——按这个优先级使用有限的复核人力。</li>
+</ol>
+<h3 id="h3">置信度校准</h3>
+<ul>
+<li><strong>校准</strong> = 用标注数据验证：模型说&quot;90% 自信&quot;时，是否真的有约 90% 是对的？</li>
+<li><strong>已校准的置信度</strong>（如用带标签验证集校准过的字段级置信度）→ <strong>可以</strong>用于路由复核</li>
+<li><strong>未校准的置信度</strong>（模型自报&quot;我很确定&quot;、没有验证过）→ <strong>不能</strong>作为升级/路由依据（模式 3）</li>
+</ul>
+<h3 id="pp">审批门（approval gate）放置（保留的影响度分级设计）</h3>
+<div class="tbl"><table><thead><tr>
+<th>操作类型</th>
+<th>策略</th>
+</tr>
+</thead><tbody><tr>
+<td><strong>高影响</strong>：退款超限、生产变更、对外发送、数据删除</td>
+<td><strong>必须人工审批</strong>（approval gate）</td>
+</tr>
+<tr>
+<td>中影响：PR 合并、配置变更</td>
+<td>人工审核，或事后可审计 + 可回滚</td>
+</tr>
+<tr>
+<td><strong>低影响</strong>：批量分类、摘要生成</td>
+<td>自动通过 + 抽样检查</td>
+</tr>
+</tbody></table></div>
+<h3 id="h3">考点拆解</h3>
+<ul>
+<li>&quot;整体准确率 97%，能否取消人工复核&quot; → <strong>不能直接取消</strong>：先按文档类型和字段分段验证，并保留层化抽样监测。</li>
+<li>&quot;审批门放在哪&quot;：<strong>按影响分级</strong>，高影响必须人审，低影响可自动化——而不是&quot;全部人审&quot;（不可扩展）或&quot;全都不审&quot;（危险）。</li>
+</ul>
+<h3 id="h3">记忆点</h3>
+<blockquote>
+<p><strong>总数会骗人：按类型、按字段分段验证；高置信度也要层化抽样；置信度先校准再用；人力优先给低置信、矛盾来源和高影响操作。</strong></p>
+</blockquote>
+<hr>
+<h2 id="h2">5.6 信息溯源与不确定性处理（任务陈述 5.6）</h2>
+<h3 id="p">溯源（provenance）</h3>
+<ul>
+<li>每个重要结论都要能追溯到来源：来源 URL、文档名、相关摘录、工具返回值</li>
+<li><strong>摘要会让出处丢失</strong>：发现被压缩时如果不保留&quot;主张 ↔ 来源&quot;的映射，出处就没了</li>
+<li>研究报告（场景 3）：综合阶段每个论点必须带出处；coordinator 应校验&quot;无来源结果&quot;并拒绝</li>
+</ul>
+<h3 id="h3">📌 官方补充（Exam Guide v1.1）</h3>
+<ul>
+<li><strong>结构化 claim-source 映射</strong>：要求子智能体输出结构化的&quot;主张—来源映射&quot;（来源 URL、文档名、相关摘录），综合智能体在合并发现时<strong>必须保留并合并</strong>这些映射。</li>
+<li><strong>来源冲突 → 带出处标注冲突</strong>，不要任意选一个值；<strong>由 coordinator 决定如何调和</strong>，再交给综合阶段。</li>
+<li><strong>时间数据</strong>：要求子智能体在结构化输出里带上<strong>发布日期/数据收集日期</strong>，避免把&quot;不同时间的数据&quot;误当成&quot;互相矛盾&quot;。（如 2022 年的 38% 与 2024 年的 45% 可能不是冲突，只是时间不同。）</li>
+<li><strong>报告结构</strong>：用明确的小节区分<strong>已确立的发现</strong>与<strong>有争议的发现</strong>，并保留原始来源的表述和方法背景。</li>
+<li><strong>按内容类型渲染</strong>：财务数据用表格，新闻用叙述文字，技术发现用结构化列表——不要把所有东西转成统一格式。</li>
+</ul>
+<h3 id="h3">不确定性处理</h3>
+<ul>
+<li>不知道就说不知道；不要用编造填补空白（幻觉是抽取/研究场景最危险的失败模式）</li>
+<li>区分三种状态并明示：<strong>已确认 / 推断 / 未知</strong></li>
+</ul>
+<h3 id="h3">记忆点</h3>
+<blockquote>
+<p><strong>结论要有出处（claim-source 映射）；冲突带出处标注；日期要带上；确立与争议分开写；不知道就说不知道。</strong></p>
+</blockquote>
+<hr>
+<h2 id="h2">D5 必背清单</h2>
+<ul>
+<li><input disabled="" type="checkbox"> Lost in the middle；关键信息位置：摘要放开头，细节用小标题分节</li>
+<li><input disabled="" type="checkbox"> 渐进式摘要会磨掉数字、日期、客户期望 → <strong>case facts 块</strong>（摘要之外、每次请求带上）</li>
+<li><input disabled="" type="checkbox"> 工具输出进上下文前先修剪（40+ 字段 → 5 个相关字段）；上游返回结构化数据而非长推理</li>
+<li><input disabled="" type="checkbox"> 后续 API 请求带完整对话历史；<code>/compact</code> 用于探索型长会话</li>
+<li><input disabled="" type="checkbox"> 升级依据：明确要求人工（立即）、政策例外/空白、无法取得进展</li>
+<li><input disabled="" type="checkbox"> 情绪、自评信心分数<strong>不能单独</strong>作升级依据（模式 3）；边界不清先写明确标准 + few-shot</li>
+<li><input disabled="" type="checkbox"> 不满但问题可解 → 先安抚并提出解决，客户重申才升级；多个客户匹配 → 追问识别信息</li>
+<li><input disabled="" type="checkbox"> 交接摘要自成一体：客户 ID、根因、金额、已尝试措施、建议下一步</li>
+<li><input disabled="" type="checkbox"> 子智能体失败返回结构化错误上下文（类型/查询/部分结果/替代方案），绝不空成功（模式 8）</li>
+<li><input disabled="" type="checkbox"> 访问失败 ≠ 有效空结果；一过性故障先本地恢复</li>
+<li><input disabled="" type="checkbox"> 局部失败 ≠ 全工作流中止（模式 9）；综合输出标注覆盖缺口</li>
+<li><input disabled="" type="checkbox"> 上下文退化症状：说&quot;典型模式&quot;而不引用具体类；对策 scratchpad + 子智能体隔离 + 阶段摘要</li>
+<li><input disabled="" type="checkbox"> 崩溃恢复：智能体导出状态到约定位置，coordinator 读 manifest 注入提示</li>
+<li><input disabled="" type="checkbox"> 总体准确率会掩盖局部弱点：按文档类型/字段分段验证；高置信度也做层化随机抽样</li>
+<li><input disabled="" type="checkbox"> 字段级置信度用带标签验证集校准后才能当路由依据；低置信/矛盾来源送人工</li>
+<li><input disabled="" type="checkbox"> 高影响操作设审批门；低影响批量可自动化 + 抽检</li>
+<li><input disabled="" type="checkbox"> claim-source 映射保留；冲突带出处标注；带发布/收集日期；确立 vs 争议分节</li>
+</ul>
+<h2 id="h2">D5 自测（10 题，答案在最后）</h2>
+<p><strong>S1（单选）</strong> 客服智能体的首次解决率只有 55%：日志显示它把&quot;带照片证据的标准损坏换货&quot;这类简单案件升级给人工，却自己去处理需要政策例外的复杂案件。最有效的第一步是什么？</p>
+<ul>
+<li>A. 在系统提示中写明确的升级标准（客户要求人工、政策例外或政策空白、无法取得进展），并加入 few-shot 示例展示&quot;何时升级、何时自主解决&quot;</li>
+<li>B. 检测客户情绪，激动时立即升级人工</li>
+<li>C. 让智能体对每次回复自评信心，低于 60% 时自动转人工</li>
+<li>D. 对话超过 20 轮就自动升级</li>
+</ul>
+<p><strong>S2（多选：Select TWO）</strong> 智能体升级给人工客服，而人工<strong>看不到</strong>完整的对话记录。交接摘要应包含哪两项？</p>
+<ul>
+<li>A. 完整的原始聊天记录，让人工自己梳理</li>
+<li>B. 客户 ID 与问题的根因分析</li>
+<li>C. 已尝试的措施、涉及金额和建议的下一步行动</li>
+<li>D. 模型自评的信心分数，供人工判断多相信它</li>
+</ul>
+<p><strong>S3（单选）</strong> 搜索子智能体的工具调用超时，但它向 coordinator 返回了&quot;未找到相关信息&quot;（标记为成功）。coordinator 照常综合报告。问题与修复是什么？</p>
+<ul>
+<li>A. 没问题，空结果是正常输出，coordinator 照常处理即可</li>
+<li>B. 子智能体应该一直重试到成功再返回，这样 coordinator 永远不会看到失败</li>
+<li>C. 问题：失败被伪装成空成功（模式 8）；修复：子智能体返回结构化错误上下文（失败类型、尝试的查询、部分结果、替代方案），coordinator 据此决定换路径或在报告中注明缺口</li>
+<li>D. 没问题，coordinator 应该自己察觉&quot;没找到&quot;其实是超时</li>
+</ul>
+<p><strong>S4（单选）</strong> 40 轮客服对话中，智能体忘了客户第 5 轮给出的工单号，开始重新询问。最佳缓解措施是什么？</p>
+<ul>
+<li>A. 在系统提示里加&quot;请记住工单号&quot;</li>
+<li>B. 把工单号等交易事实提取到持久的 case facts 块，每次请求都带上，不依赖被摘要或淹没的历史</li>
+<li>C. 换更大上下文窗口的模型</li>
+<li>D. 每 10 轮开一个新会话</li>
+</ul>
+<p><strong>S5（多选：Select TWO）</strong> 关于审批门（approval gate），哪两项是正确的？</p>
+<ul>
+<li>A. 退款超限、生产部署、对外发送等高影响操作必须人工审批</li>
+<li>B. 所有操作都要人工审批才安全</li>
+<li>C. 让模型自己决定要不要审批（它的自信度是校准过的）</li>
+<li>D. 批量分类、摘要生成等低影响任务可自动通过 + 抽样检查</li>
+</ul>
+<p><strong>S6（单选）</strong> 研究报告中，两个同样可信的来源对同一指标给出不同数字。综合阶段应该怎么处理？</p>
+<ul>
+<li>A. 选看起来更权威的来源</li>
+<li>B. 取两者的平均值</li>
+<li>C. 选后出现的来源（假设更新更准确）</li>
+<li>D. 保留两个数字及各自出处并标注冲突，由 coordinator 决定如何调和（并确认来源是否带有日期，避免把时间差当矛盾）</li>
+</ul>
+<p><strong>S7（单选）</strong> 客服会话进行到 30 轮后，系统把较早的历史渐进式压缩成摘要。之后客户提到&quot;你们上周说好 30 天内可退 $247.50&quot;，智能体却回复&quot;您之前提到最近有一笔退款问题&quot;，并重新询问金额。最可能的原因及最有效的修复是什么？</p>
+<ul>
+<li>A. 上下文窗口不够，升级到窗口更大的模型</li>
+<li>B. 在系统提示里加一句&quot;摘要时务必保留所有数字&quot;</li>
+<li>C. 渐进式摘要把金额、日期和客户期望压成了含糊的话；把这些交易事实提取到独立的 case facts 块，每次请求都放在摘要历史之外</li>
+<li>D. 摘要频率不够，改为每 3 轮就重新摘要一次</li>
+</ul>
+<p><strong>S8（单选）</strong> 客户在查询一个看起来很简单的订单状态时，写道：&quot;直接帮我转人工，我不想再和机器人说话了。&quot;智能体本可以几秒内查到状态。最合适的做法是什么？</p>
+<ul>
+<li>A. 立即按客户要求转接人工，并附上自成一体的交接摘要（客户 ID、问题、已知事实、建议动作），不先做调查</li>
+<li>B. 先查订单并尝试解决，成功后再问客户是否仍需要人工</li>
+<li>C. 先做情绪分析，判断客户是否真的需要人工</li>
+<li>D. 告知客户该问题可自助解决，请其再试一次自助流程</li>
+</ul>
+<p><strong>S9（多选：Select TWO）</strong> 发票抽取系统对高置信度的抽取结果自动通过。整体准确率为 97%，团队打算大幅减少人工复核。哪两项做法是合理的？</p>
+<ul>
+<li>A. 整体准确率已达 97%，可直接取消大部分人工复核</li>
+<li>B. 直接采用模型自报的字段信心分数设定复核阈值，不需要额外验证</li>
+<li>C. 对高置信度抽取按文档类型和字段做层化随机抽样，持续测量错误率并发现新的错误模式</li>
+<li>D. 用带标注的验证集校准字段级置信度，再据此设定复核阈值；减少人工前先按文档类型和字段检查各分段的准确率</li>
+</ul>
+<p><strong>S10（单选）</strong> 一个多智能体代码库分析系统运行约 2 小时后，coordinator 进程崩溃。重启后系统只能从头探索，丢掉了所有已完成的发现。哪种设计最能解决这个问题？</p>
+<ul>
+<li>A. 重启后把全部原始对话日志重放到 coordinator 的上下文里</li>
+<li>B. 每个智能体在运行中把结构化状态导出到约定位置；coordinator 恢复时读取 manifest，并把对应状态注入各智能体的提示</li>
+<li>C. 崩溃后让用户逐个重新描述各子智能体已经得出的结论</li>
+<li>D. 缩短子智能体的运行时间，并把 coordinator 的上下文窗口调大</li>
+</ul>
+<hr>
+<h2 id="h2">D5 自测答案</h2>
+<p><strong>S1：A</strong> — 症状是&quot;判断边界不清&quot;，最有效的第一步是在系统提示中写明确的升级标准并配 few-shot（5.2，官方样题 Q3 思路）。B：情绪与案件复杂度不相关，解决的是另一个问题；C：自报信心分数校准很差，难题上本来就&quot;自信地&quot;判错；D：&quot;20 轮&quot;与风险无关，是拍脑袋规则。</p>
+<p><strong>S2：B、C</strong> — 人工看不到对话记录，摘要必须自成一体：客户 ID、根因（B），以及已尝试措施、金额、建议下一步（C）。A 是把整理工作推给人（模式 10 变体）；D 自评信心分数未校准，会误导人工（模式 3）。</p>
+<p><strong>S3：C</strong> — 失败必须显式上报并带上下文，coordinator 才能做恢复决策（5.3，官方样题 Q8）。A、D 纵容模式 8；B 一直重试到成功会无限等待且对永久性错误无效（模式 7 变体），也不让 coordinator 看到真实情况。</p>
+<p><strong>S4：B</strong> — 交易事实放进摘要之外、每次请求都带的 case facts 块（5.1）。A 是模式 2；C 是模式 1（lost-in-the-middle 仍在）；D 丢失全部上下文。</p>
+<p><strong>S5：A、D</strong> — 按影响分级是审批门的正解（5.5）。B 不可扩展（人工成为瓶颈）；C 前提错误——模型自评自信度未校准（模式 3）。</p>
+<p><strong>S6：D</strong> — 冲突呈现 + 双来源，由 coordinator 调和；有日期就能区分&quot;时间差&quot;与&quot;真矛盾&quot;（5.6）。A、B、C 都是静默掩盖冲突：选边、平均、按时间新旧做假设，都会丢失不确定性信息。</p>
+<p><strong>S7：C</strong> — 渐进式摘要的典型风险：金额、日期、客户期望被压成含糊表述（5.1）。把它们提取到摘要之外的 case facts 块。A 是模式 1；B 是模式 2——一句&quot;务必保留数字&quot;对抗不了摘要过程的压缩；D 更频繁摘要只会磨掉更多细节。</p>
+<p><strong>S8：A</strong> — 客户明确要求人工时，立即尊重，不先调查（5.2）。B 违背客户明确的意愿；C 用情绪分析代替客户已明说的诉求，既多余又不可靠；D 把客户的明确要求当成可协商的，同样是不尊重。注意区分：客户只是不满、没有要求人工时，才先共情并提出解决。</p>
+<p><strong>S9：C、D</strong> — 5.5 官方要点：层化随机抽样监测高置信度抽取（C）；字段级置信度须用带标签验证集校准，且减少人工前要按文档类型和字段分段验证（D）。A：整体 97% 可能掩盖某些文档类型或字段的弱点；B：未校准的自报置信度不能当路由依据（模式 3）。</p>
+<p><strong>S10：B</strong> — 崩溃恢复靠&quot;各智能体导出结构化状态到约定位置 + coordinator 加载 manifest 并注入提示&quot;（5.4）。A 重放日志代价大且会塞满上下文；C 把系统的活推给用户（模式 10）；D 没有解决状态丢失本身（模式 1 变体）。</p>
+<p><strong>单选正解分布</strong>：A ×2（S1、S8）、B ×2（S4、S10）、C ×2（S3、S7）、D ×1（S6）；多选：S2=B、C，S5=A、D，S9=C、D。</p>
+
+</main>
+</div>
+<script>
+(function(){var r=document.documentElement,b=document.getElementById('t');
+try{var s=localStorage.getItem('ccar-theme');if(s)r.setAttribute('data-theme',s)}catch(e){}
+b.addEventListener('click',function(){var d=r.getAttribute('data-theme');
+var cur=d||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
+var n=cur==='dark'?'light':'dark';r.setAttribute('data-theme',n);
+try{localStorage.setItem('ccar-theme',n)}catch(e){}})})();
+</script>
+</body>
+</html>

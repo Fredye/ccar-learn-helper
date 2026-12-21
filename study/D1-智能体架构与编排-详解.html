@@ -1,0 +1,555 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>D1 详解 · Agentic Architecture &amp; Orchestration（智能体架构与编排）</title>
+<style>
+:root{--bg:#fff;--fg:#1f2328;--muted:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--accent:#0969da;--quote:#eaf2fb;--code:#eff1f3}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1117;--fg:#e6edf3;--muted:#9198a1;--line:#3d444d;--soft:#151b23;--accent:#4493f8;--quote:#14233a;--code:#262c36}}
+:root[data-theme="dark"]{--bg:#0d1117;--fg:#e6edf3;--muted:#9198a1;--line:#3d444d;--soft:#151b23;--accent:#4493f8;--quote:#14233a;--code:#262c36}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.75 -apple-system,BlinkMacSystemFont,"Hiragino Sans","PingFang SC","Noto Sans CJK SC","Segoe UI",sans-serif}
+.wrap{max-width:60rem;margin:0 auto;padding:1.5rem 16px 4rem}
+.nav{display:flex;flex-wrap:wrap;gap:.4rem .9rem;align-items:center;padding:.6rem 0 1rem;border-bottom:1px solid var(--line);margin-bottom:1.5rem;font-size:.9rem}
+.nav a{color:var(--accent);text-decoration:none}.nav a:hover{text-decoration:underline}
+.nav .cur{font-weight:700;color:var(--fg)}
+.nav button{margin-left:auto;background:var(--soft);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:.25rem .7rem;cursor:pointer;font:inherit}
+h1,h2,h3,h4{line-height:1.35;margin:2rem 0 .8rem;scroll-margin-top:1rem}
+h1{font-size:1.9rem;border-bottom:1px solid var(--line);padding-bottom:.4rem;margin-top:.5rem}
+h2{font-size:1.45rem;border-bottom:1px solid var(--line);padding-bottom:.3rem}
+h3{font-size:1.2rem}h4{font-size:1.05rem}
+a{color:var(--accent)}
+p,ul,ol,blockquote,table,pre,details{margin:0 0 1rem}
+li{margin:.2rem 0}
+blockquote{margin-left:0;padding:.6rem 1rem;background:var(--quote);border-left:4px solid var(--accent);border-radius:0 6px 6px 0;color:var(--fg)}
+blockquote p:last-child{margin-bottom:0}
+code{background:var(--code);padding:.15em .4em;border-radius:5px;font:.88em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+pre{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:1rem;overflow-x:auto;line-height:1.5}
+pre code{background:none;padding:0;font-size:.85rem}
+.tbl{overflow-x:auto;margin:0 0 1rem}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--line);padding:.45rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--soft)}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--soft) 55%,transparent)}
+hr{border:0;border-top:1px solid var(--line);margin:2rem 0}
+details{border:1px solid var(--line);border-radius:8px;padding:.5rem 1rem;background:var(--soft)}
+summary{cursor:pointer;font-weight:600;color:var(--accent)}
+details[open] summary{margin-bottom:.5rem}
+input[type=checkbox]{margin-right:.4rem}
+li:has(>input[type=checkbox]){list-style:none;margin-left:-1.2rem}
+@media (max-width:600px){body{font-size:15px}h1{font-size:1.5rem}h2{font-size:1.25rem}}
+@media print{.nav button{display:none}details{border:0;background:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="nav"><a href="../README.html">README</a><a href="../01-核心考点详解.html">01 核心考点</a><a href="../02-场景与答题技巧.html">02 场景与技巧</a><a href="../03-练习题库.html">03 练习题库</a><a href="../progress.html">进度</a><a href="../review_report.html">审查报告</a><span class="cur">D1</span><a href="../study/D2-工具设计与MCP集成-详解.html">D2</a><a href="../study/D3-ClaudeCode配置与工作流-详解.html">D3</a><a href="../study/D4-提示工程与结构化输出-详解.html">D4</a><a href="../study/D5-上下文管理与可靠性-详解.html">D5</a><button id="t" type="button" aria-label="切换主题">◐ 主题</button></nav>
+<main>
+<h1 id="p">D1 详解 · Agentic Architecture &amp; Orchestration（智能体架构与编排）</h1>
+<blockquote>
+<p><strong>权重 27% · 约 16 题 · 全卷最大权重</strong>
+<strong>主考场景</strong>：场景 1（客服解决智能体）、场景 3（多智能体研究系统）、场景 4（开发者生产力）
+<strong>前置</strong>：建议先完成 README 第 1–2 周基础补课（用过 Claude Code、调过一次 API）。本领域不要求会写大量代码，但要能想象&quot;如果我来搭这个 agent，会在哪里出错&quot;。
+<strong>本册已对照官方 Exam Guide v1.1 修订</strong>：各节的「📌 官方补充」小节来自官方任务陈述（Knowledge of / Skills in）。</p>
+</blockquote>
+<hr>
+<h2 id="h2">0. 本领域总览</h2>
+<p><strong>考什么</strong>：给出一个&quot;构建/运行智能体系统&quot;的场景，判断你的架构决策——循环怎么写、子智能体怎么派、上下文怎么传、规则怎么强制、会话状态怎么管。</p>
+<p><strong>贯穿全卷的三条铁律</strong>（先背这个，再看分条）：</p>
+<ol>
+<li><strong>当规则要求&quot;保证&quot;时，保证来自代码，不来自提示词。</strong> 任何&quot;必须/绝不/永远&quot;且后果严重（钱、身份、合规）的规则，最终都要落在 hook、前置门（prerequisite gate）、窄工具或校验层。（注意前提：问题是&quot;要保证&quot;。如果问题是&quot;判断品质不稳&quot;——例如该不该升级、选哪个工具——正解是明确标准 + few-shot / 改进工具描述，而不是上 hook。）</li>
+<li><strong>子智能体不共享你的上下文。</strong> 子智能体需要的一切信息，必须显式写进它收到的任务描述里。</li>
+<li><strong>循环控制只认 <code>stop_reason</code>。</strong> 不要靠解析模型回复的文字判断是否继续。</li>
+</ol>
+<p><strong>题型特征</strong>：长场景题干 + &quot;most effective first step / most likely cause / which TWO&quot;。本领域错误答案集中在 13 模式中的 <strong>1（更大模型）、2（说得更大声）、5（合并）、7（盲重试）、11（解析文本）</strong>。</p>
+<p><strong>读题提示（官方样题风格）</strong>：官方的错误选项往往&quot;听起来合理&quot;——路由分类器、合并工具、更大模型、再加一层基础设施。看到&quot;first step / most likely cause&quot;时，先问：<strong>哪一层真的坏了？最小、最直接的修复是什么？</strong> 过度设计（模式 4/5）通常不是&quot;第一步&quot;。</p>
+<hr>
+<h2 id="p">1.1 设计并实现 Agentic Loops（任务陈述 1.1）</h2>
+<h3 id="h3">是什么</h3>
+<p>Agentic loop 是所有智能体系统的心跳：</p>
+<pre><code>用户目标
+  → 模型生成响应
+  → stop_reason == &quot;tool_use&quot;？ → 系统执行模型请求的工具
+  → 把工具结果追加回对话 → 再次调用模型（循环）
+  → stop_reason == &quot;end_turn&quot;？ → 任务完成，退出循环
+</code></pre>
+<p>关键认知：<strong>模型不会&quot;自己一直干下去&quot;</strong>。是你在代码里反复调用 API、把工具结果喂回去，任务才得以推进。</p>
+<h3 id="h3">考点拆解</h3>
+<ul>
+<li><strong><code>stop_reason</code> 的主要取值</strong>：<ul>
+<li><code>tool_use</code>：模型想调用工具 → 执行工具、返回结果、继续循环</li>
+<li><code>end_turn</code>：模型说完了 → 退出循环</li>
+<li><code>max_tokens</code>（输出被截断）、<code>stop_sequence</code>（命中停止序列）：作为&quot;你有没有处理它们&quot;的考点出现</li>
+</ul>
+</li>
+<li><strong>本节最高频考点</strong>：循环终止条件必须基于 <code>stop_reason</code>，<strong>不能基于回复文字里有没有&quot;完成&quot;字样</strong>。文字匹配既会漏（同义表达、措辞变化）也会误（模型提前说&quot;完成了&quot;但还有工具没调）。</li>
+<li>工具结果必须<strong>追加到对话历史</strong>，模型才能基于新信息决定下一步——这是循环能&quot;推理&quot;的前提。</li>
+<li>生产级循环还要有保险丝：<strong>max-turns 上限、单步超时、错误显式上报</strong>（工具失败不能被静默吞掉）。但注意：<strong>保险丝是兜底，不是主要终止机制</strong>——主要终止条件永远是 <code>stop_reason == &quot;end_turn&quot;</code>。</li>
+</ul>
+<h3 id="h3">📌 官方补充（Exam Guide v1.1）</h3>
+<ul>
+<li><strong>模型驱动 vs 预配置</strong>：agentic loop 的核心是<strong>模型驱动决策</strong>（Claude 依据上下文推理下一个调用哪个工具），区别于预先写死的决策树或固定工具序列。</li>
+<li>官方点名的三个<strong>反模式</strong>（Skills in 1.1）：<ol>
+<li>解析自然语言信号来判断循环是否终止</li>
+<li>把&quot;任意的迭代次数上限&quot;当作<strong>主要</strong>停止机制</li>
+<li>把&quot;助手文本内容&quot;当作完成标志</li>
+</ol>
+</li>
+</ul>
+<h3 id="p-p">示意代码（Messages API 语义的伪代码，帮助理解；实际 API 以官方文档为准）</h3>
+<pre><code class="language-python">messages = [user_message]
+while True:
+    response = call_model(messages=messages, tools=tools)
+    messages.append(response)
+
+    if response.stop_reason == &quot;end_turn&quot;:
+        break                                    # 任务完成
+    if response.stop_reason == &quot;tool_use&quot;:
+        results = execute_tools(response)        # 执行工具调用
+        messages.append(tool_results(results))   # 结果喂回
+        continue
+    # max_tokens / stop_sequence 等 → 单独处理，别当成正常完成
+</code></pre>
+<h3 id="h3">考点陷阱</h3>
+<div class="tbl"><table><thead><tr>
+<th>陷阱选项</th>
+<th>为什么错</th>
+</tr>
+</thead><tbody><tr>
+<td>&quot;检查回复是否包含 &#39;task complete&#39; 来判断结束&quot;</td>
+<td>模式 11：解析文本</td>
+</tr>
+<tr>
+<td>&quot;把迭代上限设成唯一/主要的停止条件&quot;</td>
+<td>官方反模式：上限只是保险丝，不是终止逻辑</td>
+</tr>
+<tr>
+<td>&quot;调大 max_tokens 就行&quot;</td>
+<td>模式 1：参数量解决不了逻辑问题</td>
+</tr>
+<tr>
+<td>&quot;加情绪/自信度检测器判断是否该停&quot;</td>
+<td>模式 3/4：未校准 + 过度设计</td>
+</tr>
+<tr>
+<td>&quot;工具失败就 break 整个循环&quot;</td>
+<td>模式 9：一步失败不该终止一切；应上报让模型决策</td>
+</tr>
+</tbody></table></div>
+<h3 id="h3">记忆点</h3>
+<blockquote>
+<p><strong>循环只认 stop_reason；工具结果要追加回历史；max-turns 与超时只是保险丝，不是终止逻辑。</strong></p>
+</blockquote>
+<hr>
+<h2 id="h2">1.2 多智能体编排：Coordinator/Subagent 模式（任务陈述 1.2）</h2>
+<h3 id="h3">是什么</h3>
+<p>把大任务拆成&quot;指挥官 + 工人&quot;：</p>
+<ul>
+<li><strong>Coordinator（协调者）</strong>：理解目标、分解任务、派发子智能体、汇总结果</li>
+<li><strong>Subagent（子智能体）</strong>：各自接收明确的子任务，在<strong>自己独立的上下文窗口</strong>里工作，返回结果</li>
+</ul>
+<p>典型例子（场景 3 研究系统）：coordinator → 并行搜索子智能体 → 分析子智能体 → 综合子智能体 → 报告生成。</p>
+<h3 id="h3">考点拆解</h3>
+<ul>
+<li><strong>独立子任务并行，依赖任务串行</strong>：&quot;搜索竞品 A/B/C&quot;相互独立 → 并行；&quot;基于搜索结果做综合&quot;依赖前面输出 → 串行并传递中间产物。</li>
+<li>多智能体的价值：每个子智能体上下文专用（搜索 agent 不被分析细节污染）、可并行提速、故障隔离。</li>
+<li><strong>常见错误答案：&quot;把 N 个子智能体合并成 1 个，避免协调开销&quot;</strong>（模式 5）——当题干的问题是描述不清、上下文没传够、分解有缺口时，合并掩盖了真问题，还丢掉并行与上下文隔离的好处。<strong>注意措辞</strong>：官方并不认为&quot;合并&quot;是无效设计（官方样题解析称它&quot;是合法的架构选择，但对于&#39;描述不足&#39;这个当下问题，作为第一步成本过大&quot;）。所以准确说法是：<strong>合并不是&quot;最有效的第一步&quot;</strong>，而不是&quot;合并永远错&quot;。</li>
+</ul>
+<h3 id="h3">📌 官方补充（Exam Guide v1.1）</h3>
+<ul>
+<li><strong>Hub-and-spoke 架构</strong>：所有子智能体之间的通信、错误处理、信息路由都经过 coordinator——好处是可观测、错误处理一致、信息流可控。子智能体之间不直连。</li>
+<li><strong>子智能体上下文隔离</strong>：不会自动继承 coordinator 的对话历史。</li>
+<li><strong>动态选择子智能体</strong>：coordinator 应分析查询复杂度，<strong>按需</strong>选择要调用哪些子智能体，而不是每次都走完整流水线。</li>
+<li><strong>分解过窄的风险</strong>：coordinator 把宽泛主题拆得太窄，会导致覆盖不全。排查此类问题时，先看 <strong>coordinator 的分解日志</strong>——如果各子智能体都&quot;正确完成了被分配的任务&quot;，而最终报告缺主题，<strong>根因是 coordinator 的分解，不是下游子智能体</strong>（不要把锅甩给搜索/分析/综合 agent——这是官方样题的典型错误选项）。</li>
+<li><strong>划分调查范围以减少重复</strong>：给每个子智能体分配不同的子主题或不同类型的来源。</li>
+<li><strong>迭代细化循环</strong>：coordinator 评估综合结果中的<strong>覆盖缺口</strong> → 用针对性的查询重新委派给搜索/分析子智能体 → 再次综合，直到覆盖充分。</li>
+<li><strong>为什么全部经过 coordinator</strong>：可观测性、一致的错误处理、受控的信息流（呼应 5.3）。</li>
+</ul>
+<h3 id="h3">考点陷阱</h3>
+<ul>
+<li>&quot;给 coordinator 换更大的模型&quot;（模式 1）——协调问题不是模型能力问题</li>
+<li>&quot;让所有子智能体共享一个长对话&quot;——子智能体设计上就是独立上下文，共享等于退回单智能体</li>
+<li>&quot;子智能体都正确执行了，问题肯定出在综合/搜索 agent&quot;——先查 coordinator 分解了什么</li>
+<li>&quot;为了降低协调开销，第一步就合并智能体&quot;——过度设计的方向反了，且掩盖真问题（模式 5）</li>
+</ul>
+<h3 id="h3">记忆点</h3>
+<blockquote>
+<p><strong>独立就并行，依赖就串行传产物；通信走 coordinator；报告缺主题先查分解；合并不是第一步。</strong></p>
+</blockquote>
+<hr>
+<h2 id="h2">1.3 子智能体调用、上下文传递与派生（任务陈述 1.3）</h2>
+<h3 id="h3">是什么</h3>
+<p>Coordinator 如何派生子智能体（Agent SDK 通过 <strong>Task 工具</strong>派生），以及派生时给多少信息。</p>
+<h3 id="h3">本节最重要的考点</h3>
+<p><strong>子智能体看不到 coordinator 的对话历史。</strong> 它只知道你塞给它任务描述里的那些内容。因此：</p>
+<ul>
+<li>背景、约束、排除项、输出格式要求、必须引用的来源——<strong>全部要显式写进任务描述</strong></li>
+<li>&quot;子智能体应该天然知道我们之前聊过什么&quot;是这个领域最典型的错误假设</li>
+</ul>
+<h3 id="h3">示意配置（Agent SDK 风格，示意；确切字段以官方文档为准）</h3>
+<pre><code class="language-python">options = ClaudeAgentOptions(
+    allowed_tools=[&quot;Task&quot;],      # ← coordinator 必须允许 Task，才能派生子智能体
+    agents={
+        &quot;researcher&quot;: AgentDefinition(
+            description=&quot;搜索网页获取主题信息，返回带来源 URL 的结果&quot;,
+            prompt=&quot;你是研究子智能体。输出必须包含来源 URL。&quot;,
+            tools=[&quot;WebSearch&quot;],          # 限制该子智能体的工具面
+        ),
+    },
+    # 主智能体通过 Task 工具派生这些子智能体
+)
+</code></pre>
+<p>三个要点：</p>
+<ul>
+<li><code>description</code> 告诉 coordinator&quot;什么时候该派这个子智能体&quot;</li>
+<li><code>tools</code> 限制每个子智能体可用的工具面（最小权限原则）</li>
+<li>任务描述由 coordinator 在派发时撰写——<strong>这是上下文传递的唯一通道</strong></li>
+</ul>
+<h3 id="h3">📌 官方补充（Exam Guide v1.1）</h3>
+<ul>
+<li><strong><code>allowedTools</code> 必须包含 <code>&quot;Task&quot;</code></strong>：coordinator 想调用子智能体，它自己的 <code>allowedTools</code> 里必须有 Task。（题干出现&quot;coordinator 始终自己动手、从不派生子智能体&quot;时，先查这个。）</li>
+<li><strong>AgentDefinition</strong> 为每类子智能体配置：描述（description）、系统提示（system prompt）、工具限制。</li>
+<li><strong>子智能体之间不共享记忆</strong>：也不会在多次调用之间自动保留上下文。</li>
+<li><strong>把前序智能体的完整发现直接写进子智能体的提示</strong>（如把搜索结果、文档分析结果传给综合子智能体）。</li>
+<li><strong>用结构化格式把&quot;内容&quot;与&quot;元数据&quot;分开</strong>（来源 URL、文档名、页码），在传递过程中保住出处（与 5.6 溯源联动）。</li>
+<li><strong>并行派生</strong>：让 coordinator 在<strong>同一次响应中发出多个 Task 工具调用</strong>，而不是分多轮每轮派一个——前者才是真正的并行。</li>
+<li><strong>coordinator 提示的写法</strong>：写<strong>研究目标与质量标准</strong>，而不是一步一步的程序性指令，给子智能体留出适应空间。</li>
+<li><strong>Fork-based 会话管理</strong>：从共同的分析基线分叉出多条探索路径（见 1.7）。</li>
+</ul>
+<h3 id="h3">考点陷阱</h3>
+<div class="tbl"><table><thead><tr>
+<th>场景</th>
+<th>错误答案</th>
+<th>正确答案</th>
+</tr>
+</thead><tbody><tr>
+<td>子智能体反复索要 coordinator 已知的信息</td>
+<td>&quot;让子智能体读 coordinator 的对话&quot;</td>
+<td>把缺失信息显式写进任务描述</td>
+</tr>
+<tr>
+<td>子智能体输出缺来源链接</td>
+<td>&quot;更大模型&quot; / &quot;提示词里强调&quot;</td>
+<td>把&quot;必须含来源 URL&quot;写进子任务契约 + 结构化输出层校验</td>
+</tr>
+<tr>
+<td>子智能体工具太多</td>
+<td>&quot;让它自己挑&quot;</td>
+<td>用 <code>tools</code>/<code>allowedTools</code> 裁剪</td>
+</tr>
+<tr>
+<td>coordinator 从不派生子智能体</td>
+<td>&quot;换更大的模型&quot;</td>
+<td>确认 coordinator 的 <code>allowedTools</code> 含 <code>&quot;Task&quot;</code></td>
+</tr>
+<tr>
+<td>多个独立子任务耗时是串行之和</td>
+<td>&quot;加大超时&quot;</td>
+<td>同一响应中发出多个 Task 调用</td>
+</tr>
+</tbody></table></div>
+<h3 id="h3">记忆点</h3>
+<blockquote>
+<p><strong>任务描述就是子智能体的全世界；coordinator 要有 Task 权限；并行 = 同一响应多个 Task 调用。</strong></p>
+</blockquote>
+<hr>
+<h2 id="h2">1.4 多步工作流：Enforcement 与 Handoff（任务陈述 1.4）</h2>
+<h3 id="h3">是什么</h3>
+<p>多步工作流（如客服工单：识别问题 → 查订单 → 判断退款 → 执行/升级）必须回答两个问题：</p>
+<ol>
+<li><strong>Enforcement（强制）</strong>：政策规则（退款上限、生产禁令、身份核验先于资金操作）怎么保证绝不违反？</li>
+<li><strong>Handoff（交接）</strong>：交给人工或下一步时，交什么？</li>
+</ol>
+<h3 id="h3">Enforcement：三层防御</h3>
+<div class="tbl"><table><thead><tr>
+<th>层</th>
+<th>机制</th>
+<th>定位</th>
+</tr>
+</thead><tbody><tr>
+<td>提示词层</td>
+<td>系统提示写明规则</td>
+<td>第一道防线，但<strong>概率性、无法保证</strong></td>
+</tr>
+<tr>
+<td>工具层</td>
+<td>窄工具内部校验（如退款工具在代码里查金额上限）</td>
+<td><strong>保证级</strong></td>
+</tr>
+<tr>
+<td>Hook / 前置门层</td>
+<td>PreToolUse 在执行前拒绝调用；<strong>程序化前置条件</strong>阻止下游工具调用</td>
+<td><strong>保证级</strong>，可覆盖 shell 等通用工具</td>
+</tr>
+</tbody></table></div>
+<p>考题信号：看到&quot;must never / 2% 的运行违反了 / 政策要求 / 错误会导致资金后果&quot;→ 答案在代码层（hook、前置门或窄工具），且<strong>多选题的两个正确答案常作用于两个不同的层</strong>（如 hook 拒绝 + 窄工具校验）。</p>
+<p><strong>⚠️ 使用前提</strong>：这条规律只在题干要求<strong>&quot;保证 / 确定性合规&quot;<strong>时成立。如果题干的问题是</strong>判断品质不稳</strong>（客服总在不该升级时升级、工具选择经常混淆），正解是<strong>明确的判断标准 + few-shot 示例</strong>或<strong>改进工具描述</strong>——不要硬上 hook。区分方法：<strong>&quot;违反规则有硬性后果、要 100% 做到&quot; → 代码层；&quot;决策边界不清&quot; → 提示/描述层。</strong></p>
+<h3 id="h3">📌 官方补充（Exam Guide v1.1）</h3>
+<ul>
+<li><strong>程序化前置条件（prerequisite gate）</strong>：例如在 <code>get_customer</code> 返回<strong>已验证的客户 ID</strong> 之前，阻止 <code>lookup_order</code> 与 <code>process_refund</code> 调用。这是官方样题的标准答案形态——当&quot;必须按特定工具顺序&quot;关系到关键业务逻辑（先核实身份再动钱），只有程序化强制才有确定性保证；系统提示、few-shot 都依赖模型&quot;自觉&quot;，有非零失败率。</li>
+<li><strong>多诉求请求的分解</strong>：客户一条消息里含多个问题时，先拆成独立条目，<strong>利用共享上下文并行调查各条</strong>，最后综合成一个统一的解决方案。</li>
+<li><strong>面向&quot;看不到对话记录的人工坐席&quot;的结构化交接</strong>：升级时要整理成摘要——<strong>客户 ID、根本原因、退款金额、推荐动作</strong>（人工拿不到会话 transcript，所以摘要必须自足）。</li>
+<li>与&quot;提示词只能给指引、无法保证&quot;相对：官方原话的要点是——当需要确定性合规（如资金操作前核验身份）时，仅靠提示指令存在<strong>非零失败率</strong>。</li>
+</ul>
+<h3 id="h3">Handoff：结构化交接摘要</h3>
+<p>好的交接 = <strong>发生了什么（客户 ID + 根因）+ 试过了什么 + 缺什么 + 建议下一步（含金额等关键数字）</strong>。
+坏的交接 = 把原始聊天记录丢给人工（模式 10 变体：把系统的活推给人）。</p>
+<h3 id="h3">考点陷阱</h3>
+<ul>
+<li>&quot;在提示词末尾用大写重复规则&quot;（模式 2）</li>
+<li>&quot;违规后发告警&quot;（模式 6：事后 ≠ 预防）</li>
+<li>&quot;加 few-shot 示例让模型更遵守&quot;——能提高一致性但<strong>不能保证</strong>；题目问&quot;enforce/guarantee&quot;时不选</li>
+<li>&quot;加路由分类器只开放部分工具&quot;——解决的是工具可用性，不是调用顺序（模式 4）</li>
+<li>反过来：对&quot;边界不清&quot;的判断问题上 hook——层选错</li>
+</ul>
+<h3 id="h3">记忆点</h3>
+<blockquote>
+<p><strong>要保证的规则靠代码（前置门/hook/窄工具），边界不清的判断靠标准+示例；交接只来自结构。</strong></p>
+</blockquote>
+<hr>
+<h2 id="h2">1.5 Agent SDK Hooks：工具调用拦截与数据归一化（任务陈述 1.5）</h2>
+<h3 id="h3">是什么</h3>
+<p>Hook 是&quot;在工具调用前/后运行的代码&quot;，在 Agent SDK 里是<strong>确定性控制</strong>的主要手段：</p>
+<ul>
+<li><strong>工具调用拦截（PreToolUse 类）</strong>：工具执行<strong>前</strong>运行，检查参数并<strong>拒绝</strong>调用（带理由），还可以把调用<strong>重定向到替代工作流</strong>（例如金额超限 → 转人工升级）→ 政策强制的落点</li>
+<li><strong>PostToolUse</strong>：工具返回结果后、<strong>模型处理之前</strong>运行，用于<strong>转换/归一化工具结果</strong></li>
+</ul>
+<h3 id="h3">示意配置（Claude Code hooks，示意）</h3>
+<pre><code class="language-json">{
+  &quot;hooks&quot;: {
+    &quot;PreToolUse&quot;: [
+      {
+        &quot;matcher&quot;: &quot;Bash&quot;,
+        &quot;hooks&quot;: [
+          { &quot;type&quot;: &quot;command&quot;, &quot;command&quot;: &quot;python .claude/hooks/deny_prod_deploy.py&quot; }
+        ]
+      }
+    ]
+  }
+}
+</code></pre>
+<p>hook 脚本检查即将执行的命令：发现&quot;无审批工单的生产部署&quot;就返回拒绝 + 理由，调用被拦截，模型收到拒绝原因后可以改变策略或请求人工。</p>
+<h3 id="h3">📌 官方补充（Exam Guide v1.1）</h3>
+<ul>
+<li><strong>PostToolUse 的官方点名用途 = 数据归一化</strong>：不同 MCP 工具返回的格式各异（Unix 时间戳、ISO 8601、数值状态码……），用 PostToolUse hook 在模型看到之前统一成一致格式，模型就不用自己猜、不会因格式混杂而误判。示意：</li>
+</ul>
+<pre><code class="language-python"># PostToolUse（示意）：把异构时间/状态归一化后再交给模型
+def normalize(tool_result):
+    if &quot;created_at&quot; in tool_result and isinstance(tool_result[&quot;created_at&quot;], int):
+        tool_result[&quot;created_at&quot;] = to_iso8601(tool_result[&quot;created_at&quot;])   # Unix → ISO 8601
+    if &quot;status&quot; in tool_result and isinstance(tool_result[&quot;status&quot;], int):
+        tool_result[&quot;status&quot;] = STATUS_NAMES[tool_result[&quot;status&quot;]]           # 1/2/3 → &quot;pending&quot;/…
+    return tool_result
+</code></pre>
+<ul>
+<li><strong>出站调用拦截 = 合规强制</strong>：例如阻止超过 $500 的退款，并<strong>重定向</strong>到人工升级流程——不是只&quot;拒绝&quot;，还要给出替代路径。</li>
+<li><strong>确定性保证 vs 概率性合规</strong>：业务规则要求&quot;保证合规&quot;时，选 hook，而不是提示词。</li>
+</ul>
+<h3 id="h3">考点拆解</h3>
+<ul>
+<li><strong>时点判断</strong>：要阻止坏事发生（政策违规）→ 事前拦截（PreToolUse 类）；要在模型处理前清洗/统一工具返回数据 → PostToolUse。选错时点是常见陷阱。</li>
+<li>PostToolUse 在<strong>结果已产生之后</strong>运行，所以它<strong>不能用来阻止</strong>已经执行的操作。（审计/日志类用法属于副次用途，不是考纲点名的重点，别把&quot;Post = 审计&quot;当成本节主线。）</li>
+<li>Hook 能覆盖<strong>通用工具</strong>（shell/Bash）：不必替换成窄工具——两者可以叠加使用（样题的标准答案形态）。</li>
+<li>拒绝要带<strong>结构化理由</strong>，并最好<strong>指向替代流程</strong>（如升级人工），让模型能理解并自我纠正。</li>
+</ul>
+<h3 id="h3">记忆点</h3>
+<blockquote>
+<p><strong>Pre 类拦截 = 拒绝并改道（要预防看它）；PostToolUse = 在模型看到前归一化数据；要保证用 hook，不用提示词。</strong></p>
+</blockquote>
+<hr>
+<h2 id="h2">1.6 任务分解策略（任务陈述 1.6）</h2>
+<h3 id="h3">是什么</h3>
+<p>Coordinator 把大目标切成子智能体能执行的子任务的方法论。<strong>两大类模式要会选</strong>：</p>
+<div class="tbl"><table><thead><tr>
+<th>模式</th>
+<th>特点</th>
+<th>适合</th>
+</tr>
+</thead><tbody><tr>
+<td><strong>提示链（prompt chaining，固定顺序流水线）</strong></td>
+<td>步骤预先固定，每步输出喂下一步</td>
+<td><strong>可预测的多方面任务</strong>，如标准化的多文件代码审查</td>
+</tr>
+<tr>
+<td><strong>动态自适应分解</strong></td>
+<td>先探索、再按发现生成/调整子任务</td>
+<td><strong>开放式调查任务</strong>，范围与依赖事先不知道</td>
+</tr>
+</tbody></table></div>
+<h3 id="h3">好的分解标准</h3>
+<ol>
+<li><strong>按数据边界拆</strong>：每个子任务有明确的输入和输出契约，如&quot;搜索竞品 A 的价格 → 返回结构化结果 {price, source, date}&quot;</li>
+<li><strong>避免隐式依赖</strong>：需要彼此中间状态的子任务不要并行</li>
+<li><strong>完成标准明确</strong>：每个子任务知道&quot;什么算完成&quot;（如&quot;至少 2 个独立来源&quot;）</li>
+<li><strong>独立部分并行</strong>：搜索类任务天然可并行</li>
+</ol>
+<h3 id="h3">📌 官方补充（Exam Guide v1.1）</h3>
+<ul>
+<li><strong>大型代码审查 = 提示链 + 注意力分治</strong>：拆成<strong>每个文件一遍的本地分析</strong> + <strong>单独一遍的跨文件集成分析</strong>。原因：一次性塞很多文件会<strong>注意力稀释</strong>——有的文件讲得深、有的敷衍、明显 bug 漏掉，甚至对同一模式前后矛盾。<ul>
+<li>对比陷阱：让开发者把 PR 拆小（把活推给人，模式 10）、换更大上下文窗口的模型（模式 1，窗口大不等于注意力质量好）、<strong>跑三遍只保留至少两遍都出现的问题</strong>（模式 12，会压制只被间歇发现的真 bug）。</li>
+</ul>
+</li>
+<li><strong>开放式任务（如&quot;给遗留代码库补充全面的测试&quot;）</strong>：先<strong>映射结构</strong> → <strong>识别高影响区域</strong> → 制定<strong>有优先级的计划</strong> → 随着发现新依赖而<strong>调整计划</strong>。这是动态自适应分解，而不是一开始就写死的固定流水线。</li>
+<li><strong>自适应调查计划</strong>：每一步根据发现生成新的子任务。</li>
+</ul>
+<h3 id="h3">考点拆解</h3>
+<p>研究/审查场景题常问&quot;应该怎么拆分工作&quot;。判断流程：</p>
+<ol>
+<li>工作流<strong>可预测、各方面事先已知</strong>（如统一的审查清单）→ 提示链</li>
+<li>工作流<strong>开放、范围不明、依赖会在探索中冒出</strong>→ 动态分解</li>
+<li>无论哪种，都要：子任务有输入/输出契约、独立的并行、有依赖的串行传产物</li>
+</ol>
+<p>错误选项：&quot;按文字量随意拆&quot;、&quot;合并成一个大任务&quot;、&quot;让子智能体自行协调&quot;、&quot;一开始就把完整计划写死且永不调整&quot;。</p>
+<h3 id="h3">记忆点</h3>
+<blockquote>
+<p><strong>可预测用提示链，开放探索用动态分解；多文件审查 = 逐文件本地 + 单独跨文件集成。</strong></p>
+</blockquote>
+<hr>
+<h2 id="h2">1.7 会话状态、恢复与分叉（任务陈述 1.7）</h2>
+<h3 id="h3">是什么</h3>
+<p>长任务会遇到三种情况：上下文快满了、中途要恢复、想同时试多条路线。</p>
+<ul>
+<li><strong>恢复</strong>：<code>--resume &lt;session-name&gt;</code> 继续<strong>指定名称</strong>的先前会话（命名会话，可跨工作日继续同一个调查）</li>
+<li><strong>分叉</strong>：<code>fork_session</code> 从当前<strong>共同的分析基线</strong>分叉出独立的探索分支，主线不被污染（如同时试两种实现方案、对比两种测试策略）</li>
+<li><strong>状态摘要</strong>：把&quot;已完成/待办/关键事实/决策&quot;写进结构化 scratchpad 文件，恢复时把摘要重新注入工作上下文（与 D5 考点联动）</li>
+</ul>
+<h3 id="h3">📌 官方补充（Exam Guide v1.1）</h3>
+<ul>
+<li><strong>恢复 vs 新开会话 + 注入摘要的取舍</strong>：<ul>
+<li>先前上下文<strong>大体仍然有效</strong> → <code>--resume</code> 继续</li>
+<li>先前的<strong>工具结果已经过时（stale）</strong>（例如代码被改了）→ <strong>新开会话并注入结构化摘要，比带着陈旧工具结果恢复更可靠</strong></li>
+</ul>
+</li>
+<li><strong>恢复会话时要告诉智能体哪些文件变了</strong>：让它针对性地重新分析变化的部分，而不是要求全量重新探索，也不是让它默默沿用过时的分析。</li>
+<li><strong>fork_session 的典型用途</strong>：从同一份代码库分析基线出发，并行比较两种重构方案或测试策略。</li>
+</ul>
+<h3 id="h3">考点拆解</h3>
+<p>经典题：任务中途上下文接近上限、还剩关键步骤 → <strong>写结构化状态摘要并从摘要恢复</strong>。错误选项：</p>
+<ul>
+<li>截断最早的消息（丢失早期关键事实）</li>
+<li>让用户重新贴一遍对话（模式 10）</li>
+<li>调大上下文窗口硬撑（模式 1）</li>
+<li>代码已被他人大改，还用旧会话原样 <code>--resume</code>，且不告知变更（陈旧结果会误导推理）</li>
+</ul>
+<h3 id="h3">记忆点</h3>
+<blockquote>
+<p><strong>恢复用 <code>--resume &lt;name&gt;</code>，探索用 fork，状态进摘要；工具结果过时就新开会话 + 摘要，恢复时要告知变更文件。</strong></p>
+</blockquote>
+<hr>
+<h2 id="h2">D1 必背清单</h2>
+<ul>
+<li><input disabled="" type="checkbox"> <code>stop_reason</code>：<code>tool_use</code> 继续循环、<code>end_turn</code> 退出；<code>max_tokens</code> 是截断，要单独处理</li>
+<li><input disabled="" type="checkbox"> 循环终止条件 = stop_reason，绝不解析回复文字、不把助手文本当完成标志（模式 11）</li>
+<li><input disabled="" type="checkbox"> 工具结果要追加回对话历史；模型驱动决策 ≠ 预配置决策树</li>
+<li><input disabled="" type="checkbox"> max-turns / 超时 / 错误上报是保险丝，<strong>不是主要终止机制</strong></li>
+<li><input disabled="" type="checkbox"> 子智能体独立上下文；任务描述是唯一上下文通道；内容与元数据（URL/文档名/页码）结构化分开传</li>
+<li><input disabled="" type="checkbox"> coordinator 的 <code>allowedTools</code> 必须含 <code>&quot;Task&quot;</code>；<code>AgentDefinition</code> = 描述 + 系统提示 + 工具限制</li>
+<li><input disabled="" type="checkbox"> 并行 = 同一响应里发出多个 Task 调用；独立 → 并行，依赖 → 串行 + 传中间产物</li>
+<li><input disabled="" type="checkbox"> hub-and-spoke：子智能体通信全经 coordinator；按查询复杂度动态选子智能体</li>
+<li><input disabled="" type="checkbox"> 报告缺主题、子智能体都正确 → 查 coordinator 分解过窄；用&quot;评估缺口 → 针对性再委派&quot;循环补全</li>
+<li><input disabled="" type="checkbox"> 合并智能体/工具不是&quot;最有效的第一步&quot;（模式 5），但不是&quot;永远错的设计&quot;</li>
+<li><input disabled="" type="checkbox"> 要<strong>保证</strong>的规则 → 代码层：程序化前置门 / hook 拦截（可改道到人工）/ 窄工具校验；<strong>判断边界不清</strong> → 明确标准 + few-shot</li>
+<li><input disabled="" type="checkbox"> PostToolUse = 模型看到前归一化异构数据（时间戳、状态码）；Pre 类拦截 = 事前拒绝 + 重定向</li>
+<li><input disabled="" type="checkbox"> 交接摘要：客户 ID / 根本原因 / 金额 / 推荐动作（人工看不到对话记录）；多诉求先拆分并行调查再综合</li>
+<li><input disabled="" type="checkbox"> 提示链（可预测）vs 动态分解（开放探索）；大审查 = 逐文件本地 + 单独跨文件集成</li>
+<li><input disabled="" type="checkbox"> <code>--resume &lt;session-name&gt;</code> 恢复；<code>fork_session</code> 从共同基线分叉；工具结果过时 → 新会话 + 摘要；恢复时告知变更文件</li>
+</ul>
+<h2 id="h2">D1 自测（10 题，答案在最后）</h2>
+<p><strong>S1（单选）</strong> 一个 agent loop 正确处理了 <code>tool_use</code>/<code>end_turn</code>，但某次运行停在 <code>stop_reason == &quot;max_tokens&quot;</code>，输出中途被截断。loop 应该怎么处理？</p>
+<ul>
+<li>A. 视为正常完成，把已有内容输出</li>
+<li>B. 识别为&quot;输出被截断&quot;：响应可能不完整，按策略继续生成或重新请求，不当作完成</li>
+<li>C. 静默重试整个任务</li>
+<li>D. 调大 max_tokens 重跑即可，无需特殊处理</li>
+</ul>
+<p><strong>S2（多选：Select TWO）</strong> coordinator 并行派发 3 个搜索子智能体，其中 1 个的搜索工具调用失败。哪两项是正确的？</p>
+<ul>
+<li>A. 该子智能体返回&quot;未找到相关结果&quot;，避免干扰整体流程</li>
+<li>B. 该子智能体向 coordinator 返回结构化失败状态（failed + 原因）</li>
+<li>C. coordinator 收到失败后决定：可修复则重试/换搜索路径/在报告中注明缺口</li>
+<li>D. coordinator 立即终止整个工作流并报错给人工</li>
+</ul>
+<p><strong>S3（单选）</strong> 公司要求&quot;智能体回复中绝不能出现客户手机号和身份证号&quot;，且要求 100% 执行。系统提示词已写明该规则。最可靠的补充措施是什么？</p>
+<ul>
+<li>A. 在系统提示末尾用大写重复该规则</li>
+<li>B. 加 few-shot 示例展示&quot;不含手机号的正确回复&quot;</li>
+<li>C. 每周统计一次含手机号的回复数量并通报</li>
+<li>D. 加输出校验层：响应前检测 PII，命中则拦截/脱敏并记录日志</li>
+</ul>
+<p><strong>S4（单选）</strong> 子智能体反复向 coordinator 询问任务开始时已给过的项目背景。最可能的根因是什么？</p>
+<ul>
+<li>A. 子智能体的模型太小</li>
+<li>B. coordinator 的上下文窗口不够大</li>
+<li>C. 背景信息没有显式写进子智能体收到的任务描述</li>
+<li>D. 应该允许子智能体读取 coordinator 的完整对话历史</li>
+</ul>
+<p><strong>S5（多选：Select TWO）</strong> 要防止智能体陷入无限循环（反复调用同一工具），在主终止条件 <code>stop_reason</code> 之外，哪两项兜底措施最直接？</p>
+<ul>
+<li>A. 在系统提示里加一句&quot;不要重复相同的操作&quot;</li>
+<li>B. 换更大的模型提升判断力</li>
+<li>C. 设置 max-turns/最大迭代数上限，超限强制结束或交人工</li>
+<li>D. 设置单步超时与任务预算（token/时间），超限触发告警并终止</li>
+</ul>
+<p><strong>S6（单选）</strong> 你想同时验证两种互斥的实现方案，且不让实验互相污染。最适合的机制是什么？</p>
+<ul>
+<li>A. 用 fork_session 从当前状态分叉出两个探索分支，主会话保持干净</li>
+<li>B. 在同一会话里串行跑两个方案</li>
+<li>C. 开两个新对话，让用户分别重新描述背景</li>
+<li>D. 让一个 agent 在内部&quot;同时考虑&quot;两个方案</li>
+</ul>
+<p><strong>S7（单选）</strong> 某银行客服 agent 有 <code>verify_identity</code>、<code>update_address</code>、<code>transfer_funds</code> 等工具。日志显示约 8% 的会话没有先调用 <code>verify_identity</code>，直接依据客户自述的姓名就执行了账户操作，导致个别误操作。最有效的修复是什么？</p>
+<ul>
+<li>A. 加一个程序化前置条件：在 <code>verify_identity</code> 返回通过之前，拦截 <code>update_address</code> 和 <code>transfer_funds</code> 的调用</li>
+<li>B. 在系统提示里把&quot;必须先核验身份&quot;写成第一条强制规则</li>
+<li>C. 增加 few-shot 示例，展示每次都先核验身份的完整对话</li>
+<li>D. 重写 <code>update_address</code> 与 <code>transfer_funds</code> 的工具描述，强调&quot;调用前必须已核验身份&quot;</li>
+</ul>
+<p><strong>S8（单选）</strong> 团队要给一个范围不明的遗留代码库补充测试：模块间依赖在阅读代码时才会逐步暴露，事先无法列出完整清单。最合适的任务分解方式是什么？</p>
+<ul>
+<li>A. 预先写死一条顺序流水线：按目录名字母序逐个模块生成测试</li>
+<li>B. 让模型一次性输出完整计划，之后严格照计划执行、不再调整</li>
+<li>C. 先映射代码结构、识别高影响区域并制定优先级计划，随着发现新依赖动态调整后续子任务</li>
+<li>D. 给每个文件开一个并行子智能体，各自生成测试，最后合并结果</li>
+</ul>
+<p><strong>S9（单选）</strong> 研究系统接到主题&quot;远程办公对城市经济的影响&quot;。每个子智能体都正确完成了自己的任务，但最终报告只覆盖了住宅租金与通勤，完全缺少零售、税收和劳动力市场。coordinator 日志显示它拆出的三个子任务分别是&quot;远程办公与住宅租金&quot;&quot;远程办公与通勤时长&quot;&quot;远程办公与写字楼空置率&quot;。最有效的修复是什么？</p>
+<ul>
+<li>A. 在综合子智能体的提示里要求它主动补充报告中没有的行业</li>
+<li>B. 让 coordinator 先枚举该主题的主要维度再划分子任务，并在综合后评估覆盖缺口、针对缺口重新委派</li>
+<li>C. 让搜索子智能体对每个子任务多发 20 条查询</li>
+<li>D. 给所有子智能体换成更大的模型</li>
+</ul>
+<p><strong>S10（多选：Select TWO）</strong> 你的 coordinator 已配置好 <code>researcher</code>、<code>analyst</code> 两类 <code>AgentDefinition</code>，但运行时它总是自己直接回答，从不派生子智能体。修好之后，3 个互相独立的子主题又被逐个串行调查，总延迟偏高。哪两项改动能解决这两个问题？</p>
+<ul>
+<li>A. 确认 coordinator 的 <code>allowedTools</code> 包含 <code>&quot;Task&quot;</code></li>
+<li>B. 把 3 个子主题合并给同一个子智能体，省掉协调开销</li>
+<li>C. 让子智能体启动时读取 coordinator 的完整对话历史</li>
+<li>D. 让 coordinator 在同一次响应中同时发出 3 个 Task 工具调用，而不是每轮只派一个</li>
+</ul>
+<hr>
+<h2 id="h2">D1 自测答案</h2>
+<p><strong>S1：B</strong> — <code>max_tokens</code> 表示输出被截断、可能不完整，不能当正常完成。A 是&quot;把截断当完成&quot;的陷阱；C 盲重试整个任务浪费且可能重复副作用（模式 7 变体）；D 没有解决&quot;当前这次截断怎么处理&quot;。</p>
+<p><strong>S2：B、C</strong> — 失败必须显式上报（B，对应模式 8 的反面）；coordinator 按状态分支处理（C）。A 是隐藏失败（模式 8，把访问失败伪装成空结果）；D 是一步失败全盘叫停（模式 9）。</p>
+<p><strong>S3：D</strong> — &quot;100% 执行&quot;= 要保证，需要确定性校验层。A 是模式 2；B 提高一致性但不保证；C 是事后统计（模式 6）。</p>
+<p><strong>S4：C</strong> — 子智能体不共享 coordinator 上下文，没写进任务描述的信息对它来说不存在。A 是模式 1 变体；B 无关；D 违背了子智能体上下文隔离的设计。</p>
+<p><strong>S5：C、D</strong> — 都是代码层保险丝（官方强调：上限是兜底，不是主要终止机制，主要终止仍靠 <code>stop_reason</code>）。A 是提示词层面（概率性，模式 2）；B 是模式 1。</p>
+<p><strong>S6：A</strong> — fork 就是为&quot;并行探索、不污染主线&quot;设计的，且两条分支共享同一分析基线。B 失去并行且互相污染；C 是模式 10（把活推给用户）；D 不可行。</p>
+<p><strong>S7：A</strong> — 要求&quot;必须先核验身份&quot;关系到资金安全，需要<strong>确定性保证</strong>：程序化前置门在身份核验通过前阻止下游工具。B、D 都是提示/描述层，依赖模型自觉，仍有非零失败率；C 的 few-shot 提高一致性但不能保证。（注意区分：如果问题是&quot;模型不知道何时该调哪个工具&quot;，才该改描述；这里的问题是<strong>调用顺序必须被强制</strong>。）</p>
+<p><strong>S8：C</strong> — 开放式、范围与依赖在探索中才出现，适合动态自适应分解：先映射结构 → 识别高影响区域 → 优先级计划 → 随发现调整。A 是写死的固定流水线，不会因发现而调整，也没有优先级；B 把计划一次定死，与&quot;依赖逐步暴露&quot;矛盾；D 忽略模块间依赖（隐式依赖不应并行），且没有优先级。</p>
+<p><strong>S9：B</strong> — 子智能体都正确执行了被分配的任务，根因在 coordinator 的<strong>分解过窄</strong>（日志已显示三个子任务全在房地产/通勤维度）。修复在 coordinator：先枚举主题维度，再用&quot;评估缺口 → 针对性再委派&quot;的迭代循环补全。A 把责任推给下游综合 agent（它只能综合已有发现，无法凭空补全未调研的内容）；C 在错误的范围内加量，覆盖面不变；D 是模式 1。</p>
+<p><strong>S10：A、D</strong> — 先查 coordinator 的 <code>allowedTools</code> 是否含 <code>&quot;Task&quot;</code>（没有就无法派生子智能体）（A）；并行要靠<strong>同一响应中发出多个 Task 调用</strong>（D）。B 是把&quot;合并&quot;当第一步（模式 5），丢掉并行与上下文隔离；C 违背子智能体不继承 coordinator 对话历史的设计（上下文应由 coordinator 显式写进任务描述）。</p>
+<p><strong>正解分布（单选 7 题）</strong>：A×2（S6、S7）、B×2（S1、S9）、C×2（S4、S8）、D×1（S3）；多选：S2 = B、C；S5 = C、D；S10 = A、D。</p>
+
+</main>
+</div>
+<script>
+(function(){var r=document.documentElement,b=document.getElementById('t');
+try{var s=localStorage.getItem('ccar-theme');if(s)r.setAttribute('data-theme',s)}catch(e){}
+b.addEventListener('click',function(){var d=r.getAttribute('data-theme');
+var cur=d||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
+var n=cur==='dark'?'light':'dark';r.setAttribute('data-theme',n);
+try{localStorage.setItem('ccar-theme',n)}catch(e){}})})();
+</script>
+</body>
+</html>

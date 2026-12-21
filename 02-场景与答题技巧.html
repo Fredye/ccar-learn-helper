@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>02 · 六大场景与答题技巧</title>
+<style>
+:root{--bg:#fff;--fg:#1f2328;--muted:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--accent:#0969da;--quote:#eaf2fb;--code:#eff1f3}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1117;--fg:#e6edf3;--muted:#9198a1;--line:#3d444d;--soft:#151b23;--accent:#4493f8;--quote:#14233a;--code:#262c36}}
+:root[data-theme="dark"]{--bg:#0d1117;--fg:#e6edf3;--muted:#9198a1;--line:#3d444d;--soft:#151b23;--accent:#4493f8;--quote:#14233a;--code:#262c36}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.75 -apple-system,BlinkMacSystemFont,"Hiragino Sans","PingFang SC","Noto Sans CJK SC","Segoe UI",sans-serif}
+.wrap{max-width:60rem;margin:0 auto;padding:1.5rem 16px 4rem}
+.nav{display:flex;flex-wrap:wrap;gap:.4rem .9rem;align-items:center;padding:.6rem 0 1rem;border-bottom:1px solid var(--line);margin-bottom:1.5rem;font-size:.9rem}
+.nav a{color:var(--accent);text-decoration:none}.nav a:hover{text-decoration:underline}
+.nav .cur{font-weight:700;color:var(--fg)}
+.nav button{margin-left:auto;background:var(--soft);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:.25rem .7rem;cursor:pointer;font:inherit}
+h1,h2,h3,h4{line-height:1.35;margin:2rem 0 .8rem;scroll-margin-top:1rem}
+h1{font-size:1.9rem;border-bottom:1px solid var(--line);padding-bottom:.4rem;margin-top:.5rem}
+h2{font-size:1.45rem;border-bottom:1px solid var(--line);padding-bottom:.3rem}
+h3{font-size:1.2rem}h4{font-size:1.05rem}
+a{color:var(--accent)}
+p,ul,ol,blockquote,table,pre,details{margin:0 0 1rem}
+li{margin:.2rem 0}
+blockquote{margin-left:0;padding:.6rem 1rem;background:var(--quote);border-left:4px solid var(--accent);border-radius:0 6px 6px 0;color:var(--fg)}
+blockquote p:last-child{margin-bottom:0}
+code{background:var(--code);padding:.15em .4em;border-radius:5px;font:.88em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+pre{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:1rem;overflow-x:auto;line-height:1.5}
+pre code{background:none;padding:0;font-size:.85rem}
+.tbl{overflow-x:auto;margin:0 0 1rem}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--line);padding:.45rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--soft)}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--soft) 55%,transparent)}
+hr{border:0;border-top:1px solid var(--line);margin:2rem 0}
+details{border:1px solid var(--line);border-radius:8px;padding:.5rem 1rem;background:var(--soft)}
+summary{cursor:pointer;font-weight:600;color:var(--accent)}
+details[open] summary{margin-bottom:.5rem}
+input[type=checkbox]{margin-right:.4rem}
+li:has(>input[type=checkbox]){list-style:none;margin-left:-1.2rem}
+@media (max-width:600px){body{font-size:15px}h1{font-size:1.5rem}h2{font-size:1.25rem}}
+@media print{.nav button{display:none}details{border:0;background:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="nav"><a href="README.html">README</a><a href="01-核心考点详解.html">01 核心考点</a><span class="cur">02 场景与技巧</span><a href="03-练习题库.html">03 练习题库</a><a href="progress.html">进度</a><a href="review_report.html">审查报告</a><a href="study/D1-智能体架构与编排-详解.html">D1</a><a href="study/D2-工具设计与MCP集成-详解.html">D2</a><a href="study/D3-ClaudeCode配置与工作流-详解.html">D3</a><a href="study/D4-提示工程与结构化输出-详解.html">D4</a><a href="study/D5-上下文管理与可靠性-详解.html">D5</a><button id="t" type="button" aria-label="切换主题">◐ 主题</button></nav>
+<main>
+<h1 id="h1">02 · 六大场景与答题技巧</h1>
+<blockquote>
+<p>官方考纲提前公布了 6 个生产场景，每场考试随机抽 4 个。把它们研究透 = 提前知道一半考卷。</p>
+<p>📘 每个场景的&quot;主考领域&quot;对应 <code>study/</code> 分册详解（D1–D5）；场景与领域交叉处（如场景 1 = D1+D2+D5）以分册内容为主，本文件的场景推演帮你把知识&quot;组装&quot;成考题形态。</p>
+</blockquote>
+<hr>
+<h2 id="h2">一、六大场景推演</h2>
+<h3 id="pp">场景 1 · Customer Support Resolution Agent（客服解决智能体）</h3>
+<ul>
+<li><strong>设定</strong>：基于 Agent SDK 构建，配 MCP 工具（<code>get_customer</code>、<code>lookup_order</code>、<code>process_refund</code>、<code>escalate_to_human</code>），目标一次解决率 80%+。</li>
+<li><strong>主考领域</strong>：D1、D2、D5</li>
+<li><strong>高频考点</strong>：<ul>
+<li>循环控制（<code>stop_reason</code> 终止，不解析文字）</li>
+<li><strong>程序化前置门</strong>：<code>get_customer</code> 返回已验证 ID 之前，阻止 <code>lookup_order</code> / <code>process_refund</code>（必须的调用顺序 + 金钱后果 → 确定性强制，而非提示词/few-shot/路由分类器）</li>
+<li>退款金额上限等政策规则 → <strong>代码层强制</strong>（拦截 hook / 窄工具校验），超限<strong>重定向到人工升级</strong></li>
+<li>工具选错（如订单查询却调 <code>get_customer</code>）→ 第一步是<strong>扩充工具描述</strong>（输入格式、示例、边界）</li>
+<li>工具结构化错误（<code>errorCategory</code> + <code>isRetryable</code>；区分访问失败与有效空结果）</li>
+<li>升级边界不准（该升的没升）→ 第一步是系统提示里的<strong>明确升级标准 + few-shot</strong>；明确要求人工立即转交；多个客户匹配时追问识别信息；政策空白才升级</li>
+<li>交接摘要结构化（客户 ID、根因、金额、建议动作）</li>
+</ul>
+</li>
+<li><strong>预判陷阱选项</strong>：大写强调规则、情绪触发升级、自报置信度路由、独立升级分类器、盲重试、失败传空成功</li>
+</ul>
+<h3 id="h3">场景 2 · Code Generation with Claude Code</h3>
+<ul>
+<li><strong>设定</strong>：团队用 Claude Code 写代码，涉及 slash commands、CLAUDE.md 配置、plan mode vs 直接执行。</li>
+<li><strong>主考领域</strong>：D3、D5</li>
+<li><strong>高频考点</strong>：<ul>
+<li>CLAUDE.md 层级：user 级不会随版本库分享；<code>@import</code> 模块化</li>
+<li><strong>规则放哪</strong>：集中在单目录 → 子目录 CLAUDE.md；<strong>按文件类型散布</strong>（如各处的 <code>*.test.tsx</code>）→ <code>.claude/rules/</code> + <code>paths</code> glob</li>
+<li>命令：<code>.claude/commands/</code>（项目共享）vs <code>~/.claude/commands/</code>（个人）；skills 的 <code>context: fork</code> / <code>allowed-tools</code> / <code>argument-hint</code></li>
+<li>复杂度/架构含义大（微服务拆分、多文件迁移）→ plan mode；范围明确的小改动 → 直接执行</li>
+<li>迭代细化：具体输入输出示例、TDD、访谈模式</li>
+</ul>
+</li>
+<li><strong>预判陷阱选项</strong>：全塞根 CLAUDE.md、靠开发者记忆规则、虚构的 <code>.claude/config.json</code> commands 数组、先直接执行遇到复杂再切 plan</li>
+</ul>
+<h3 id="h3">场景 3 · Multi-Agent Research System（多智能体研究系统）</h3>
+<ul>
+<li><strong>设定</strong>：coordinator 派发给搜索、分析、综合、报告子智能体，产出带引用的报告。</li>
+<li><strong>主考领域</strong>：D1、D2、D5</li>
+<li><strong>高频考点</strong>：<ul>
+<li><strong>coordinator 分解过窄</strong>：各子智能体都正常、报告却缺主题 → 根因在 coordinator 的分解，不是下游</li>
+<li><strong>并行 Task</strong>：同一次响应里发多个 Task；coordinator 的 <code>allowedTools</code> 必须含 <code>&quot;Task&quot;</code></li>
+<li><strong>显式上下文传递</strong>：子智能体不共享 coordinator 上下文，上游发现要写进 prompt；用结构化格式分开内容与元数据</li>
+<li>综合智能体常用的小型验证 → 给范围受限的 <code>verify_fact</code>，复杂验证仍经 coordinator</li>
+<li><strong>claim–source 映射</strong>：综合阶段保留出处；带发布/采集日期以免把时间差当矛盾；来源冲突带出处标注</li>
+<li>子智能体失败显式上报（失败类型、尝试的查询、部分结果、替代方案），不得伪装成空成功；综合输出带覆盖度标注</li>
+</ul>
+</li>
+<li><strong>预判陷阱选项</strong>：怪罪下游智能体、合并成一个大智能体、更大模型解决引用丢失、跨运行投票取共识、泛化的 &quot;search unavailable&quot;</li>
+</ul>
+<h3 id="p-p">场景 4 · Developer Productivity with Claude（开发者生产力）</h3>
+<ul>
+<li><strong>设定</strong>：用 Agent SDK 内置工具 + MCP 服务器做代码库探索与自动化。</li>
+<li><strong>主考领域</strong>：D2、D3、D1</li>
+<li><strong>高频考点</strong>：<ul>
+<li>内置工具选型：Grep（内容）/ Glob（路径模式）；<strong>渐进式理解</strong>：Grep 找入口 → Read 顺着 import 追踪，而不是一开始读全部文件</li>
+<li><strong>Edit 因锚点不唯一失败 → 回退到 Read + Write</strong></li>
+<li>MCP 配置：项目级 <code>.mcp.json</code>（共享、<code>${ENV}</code> 展开）vs 用户级 <code>~/.claude.json</code>（个人/实验），两者同时可用；MCP 工具描述写详尽，避免被内置 Grep 抢走；标准集成优先社区 MCP 服务器</li>
+<li>resources 作为内容目录，减少探索性工具调用</li>
+<li>Explore subagent 用于冗长探索；工具集按角色裁剪</li>
+</ul>
+</li>
+<li><strong>预判陷阱选项</strong>：embeddings/向量库（超纲！）、关键词路由器、全量读文件</li>
+</ul>
+<h3 id="h3">场景 5 · Claude Code for Continuous Integration</h3>
+<ul>
+<li><strong>设定</strong>：自动 code review、测试生成、PR 反馈；要求<strong>低误报率</strong>。</li>
+<li><strong>主考领域</strong>：D3、D4</li>
+<li><strong>高频考点</strong>：<ul>
+<li>非交互运行：<code>claude -p/--print</code>（<code>CLAUDE_HEADLESS</code>、<code>--batch</code> 是虚构的）</li>
+<li>结构化输出：<code>--output-format json</code> + <code>--json-schema</code>（不从 markdown 正则抠 JSON），用于行内 PR 评论</li>
+<li>低误报提示设计：<strong>明确的报告/跳过类别</strong>，而不是&quot;要保守/只报高置信度&quot;；可暂时关闭高误报类别；严重度配代码示例</li>
+<li><strong>同一会话自审效果差 → 独立审查实例</strong>；新提交后重审要带上前次发现，只报新的/未解决的</li>
+<li><strong>大 PR 逐文件本地 pass + 单独跨文件集成 pass</strong>（不是更大模型、不是拆 PR 推给开发者、不是三次取共识）</li>
+<li><strong>Batches 不能用于 pre-merge 阻塞检查</strong>，可用于夜间/每周分析</li>
+<li>CLAUDE.md 向 CI 提供测试标准、夹具、审查标准；提供已有测试避免重复生成</li>
+</ul>
+</li>
+<li><strong>预判陷阱选项</strong>：正则解析自由文本、盲信单次审查结果、投票跨运行取共识、模拟按键跑交互会话</li>
+</ul>
+<h3 id="h3">场景 6 · Structured Data Extraction（结构化数据抽取）</h3>
+<ul>
+<li><strong>设定</strong>：从非结构化文档抽取数据，JSON Schema 校验，下游系统集成。</li>
+<li><strong>主考领域</strong>：D4、D5</li>
+<li><strong>高频考点</strong>：<ul>
+<li>tool use + JSON Schema；<code>tool_choice</code> any/强制；nullable 防编造；<code>&quot;unclear&quot;</code> 与 other+detail</li>
+<li>⚠️ <strong>strict 只消除语法错误，不防语义错误</strong>（明细合计 ≠ 总额）→ 自校验（<code>calculated_total</code> vs <code>stated_total</code>、<code>conflict_detected</code>）</li>
+<li>校验-重试：带<strong>原文档 + 失败抽取 + 具体错误</strong>；信息不在源文档里则重试无效</li>
+<li><strong>Batches</strong>：50% 节省、最长 24 小时、<strong>无延迟 SLA 保证</strong>、<code>custom_id</code>；按 SLA 倒推提交频率；只重提失败项；大批量前先在样本上打磨提示</li>
+<li><strong>人审</strong>：总体准确率可能掩盖分段弱项 → 按文档类型/字段分段验证；<strong>分层随机抽样</strong>检查高置信度抽取；经<strong>标注验证集校准</strong>的字段级置信度做路由</li>
+<li>溯源与不确定性处理</li>
+</ul>
+</li>
+<li><strong>预判陷阱选项</strong>：解析文本、盲重试、空结果冒充成功、&quot;更大模型&quot;、只看总体准确率</li>
+</ul>
+<hr>
+<h2 id="h2">二、13 种错误答案模式（出题人最爱挖的坑）</h2>
+<blockquote>
+<p>⚠️ <strong>说明</strong>：这 13 种是<strong>社区整理的归纳，不在官方 Exam Guide 里</strong>。把它当作&quot;出题倾向的参考&quot;来用，具体以官方样题和 task statement 为准。每条都附了官方明确认可的例外。</p>
+</blockquote>
+<blockquote>
+<p>这些选项在&quot;其他情境下可能正确&quot;，所以特别诱人。做题时逐一排除。</p>
+</blockquote>
+<div class="tbl"><table><thead><tr>
+<th>#</th>
+<th>模式</th>
+<th>为什么通常错</th>
+</tr>
+</thead><tbody><tr>
+<td>1</td>
+<td>更大的模型 / 更大的上下文窗口</td>
+<td>解决不了注意力、工具选择、信息缺失</td>
+</tr>
+<tr>
+<td>2</td>
+<td>&quot;说得更大声&quot;（大写、重复规则）</td>
+<td>提示词仍是概率性的；必须保证的规则要写进代码</td>
+</tr>
+<tr>
+<td>3</td>
+<td>用自信度/情绪做触发器</td>
+<td>模型自评置信度未校准；生气本身不是升级理由。<em>例外：用带标注验证集校准过的字段级置信度做审查路由是正确的（5.5/4.6）</em></td>
+</tr>
+<tr>
+<td>4</td>
+<td>关键词路由器 / 分类器当第一步</td>
+<td>过度设计，绕过模型已有理解力</td>
+</tr>
+<tr>
+<td>5</td>
+<td>合并所有东西（工具/智能体）</td>
+<td>通常掩盖真问题（描述模糊/范围缺失）。<em>但合并不一定不正确：官方样题 Q2 里它是&quot;有效的架构选择，但对描述不足而言作为第一步过重&quot;；官方 2.1 还提到把泛用工具拆分</em></td>
+</tr>
+<tr>
+<td>6</td>
+<td>事后修复（审计、告警）</td>
+<td>场景要的是<strong>预防</strong>，告警在损害发生后才响</td>
+</tr>
+<tr>
+<td>7</td>
+<td>盲目重试</td>
+<td>永久性错误和源数据缺失不会因重试改变。<em>例外：一过性错误（超时等）在子智能体内做本地有限重试是正确的（2.2/5.3）</em></td>
+</tr>
+<tr>
+<td>8</td>
+<td>隐藏失败（空结果冒充成功）</td>
+<td>误导下游基于不完整信息行动</td>
+</tr>
+<tr>
+<td>9</td>
+<td>一步失败全盘叫停</td>
+<td>局部失败不该中断整个工作流</td>
+</tr>
+<tr>
+<td>10</td>
+<td>把活推给人（客户/开发者）</td>
+<td>系统的职责不该转嫁给用户</td>
+</tr>
+<tr>
+<td>11</td>
+<td>解析模型的文本</td>
+<td>用 <code>stop_reason</code> 或结构化输出，别抠回复文字</td>
+</tr>
+<tr>
+<td>12</td>
+<td>跨运行投票取共识</td>
+<td>会丢掉真实但间歇性的问题</td>
+</tr>
+<tr>
+<td>13</td>
+<td>虚构的功能/参数/配置项</td>
+<td>编造的 flag、环境变量、配置键（如 <code>CLAUDE_HEADLESS</code>、<code>--batch</code>、<code>.claude/config.json</code> 的 commands）</td>
+</tr>
+</tbody></table></div>
+<p><strong>补充（来自官方样题的两个看法）</strong></p>
+<ul>
+<li><strong>不要把根因算到下游智能体头上</strong>：当每个子智能体都正确完成了自己被分配的任务，而结果仍有缺口，先看上游——coordinator 的分解/委派记录（官方 Q7：分解过窄）。</li>
+<li><strong>&quot;first step / 第一步&quot;= 在加基础设施之前的最小修复</strong>：路由层、独立分类模型、合并工具、情绪分析，都是对&quot;描述不足/标准不清&quot;这类问题的<strong>过度设计</strong>；最小修复是扩充描述或写明标准 + few-shot。</li>
+</ul>
+<hr>
+<h2 id="h2">三、五步法（每道题 2 分钟内完成）</h2>
+<ol>
+<li><strong>命名症状</strong>：选错工具？编造数据？丢失事实？重复劳动？循环停不下来？</li>
+<li><strong>定位坏掉的层</strong>：提示词 / 工具描述 / 工具接口 / Schema / 循环代码 / hook / 编排 / 配置位置 / 上下文管理</li>
+<li><strong>找&quot;保证级&quot;词汇</strong>：must、never、always、钱、身份、合规 → <strong>仅当&quot;保证&quot;是需求时</strong>才收窄到<strong>确定性</strong>选项（代码/hook/前置门/校验）。例：必须先验证身份再退款。<strong>判断质量/校准问题</strong>（升级边界不清、工具选择错误）则不是：第一步是<strong>明确标准 + few-shot / 完善工具描述</strong>。</li>
+<li><strong>划掉 13 模式</strong>：逐一对照排除（注意各自的例外）</li>
+<li><strong>选最小修复</strong>：在自己的层上解决根因的最小改动。多选题时<strong>每个选项独立判断</strong>（常见正确形态：两个答案作用于两个不同的层）</li>
+</ol>
+<p><strong>读题顺序</strong>：先读问句再读场景——&quot;most effective first step&quot;（最有效第一步）、&quot;most likely cause&quot;（最可能原因）、&quot;which TWO&quot;（选两个）各自排除一类&quot;正确但答非所问&quot;的选项。</p>
+<hr>
+<h2 id="h2">四、考场策略</h2>
+<div class="tbl"><table><thead><tr>
+<th>阶段</th>
+<th>做法</th>
+</tr>
+</thead><tbody><tr>
+<td>第一遍（约 90 分钟）</td>
+<td>60 题 × 约 1.5 分钟；能秒答的秒答；拿不准的<strong>标记跳过</strong>，别恋战</td>
+</tr>
+<tr>
+<td>第二遍（25–30 分钟）</td>
+<td>回头处理标记题；用五步法重判；通查多选漏选/错选，确认没有空题</td>
+</tr>
+<tr>
+<td>多选题技巧</td>
+<td>题干会写 Select TWO/THREE——按数字选；每个选项独立用五步法判断</td>
+</tr>
+<tr>
+<td>心态</td>
+<td>标准参照考试，不看别人脸色。<strong>720 是 100–1000 的量表分，不是答对率</strong>，不要换算成&quot;答对多少题&quot;；领域正确率只在成绩单上显示，<strong>不参与合否判定</strong>。模考达标再考</td>
+</tr>
+</tbody></table></div>
+<p><strong>改期规则</strong>：OnVUE 在线监考开考前 1 小时可改期/取消，线下考场提前 48 小时；更晚改动将没收考试费（官方 Exam Guide §11）。稳妥做法：任何改期都提前 ≥ 48 小时。</p>
+
+</main>
+</div>
+<script>
+(function(){var r=document.documentElement,b=document.getElementById('t');
+try{var s=localStorage.getItem('ccar-theme');if(s)r.setAttribute('data-theme',s)}catch(e){}
+b.addEventListener('click',function(){var d=r.getAttribute('data-theme');
+var cur=d||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
+var n=cur==='dark'?'light':'dark';r.setAttribute('data-theme',n);
+try{localStorage.setItem('ccar-theme',n)}catch(e){}})})();
+</script>
+</body>
+</html>

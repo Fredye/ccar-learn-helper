@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>D2 详解 · Tool Design &amp; MCP Integration（工具设计与 MCP 集成）</title>
+<style>
+:root{--bg:#fff;--fg:#1f2328;--muted:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--accent:#0969da;--quote:#eaf2fb;--code:#eff1f3}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1117;--fg:#e6edf3;--muted:#9198a1;--line:#3d444d;--soft:#151b23;--accent:#4493f8;--quote:#14233a;--code:#262c36}}
+:root[data-theme="dark"]{--bg:#0d1117;--fg:#e6edf3;--muted:#9198a1;--line:#3d444d;--soft:#151b23;--accent:#4493f8;--quote:#14233a;--code:#262c36}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.75 -apple-system,BlinkMacSystemFont,"Hiragino Sans","PingFang SC","Noto Sans CJK SC","Segoe UI",sans-serif}
+.wrap{max-width:60rem;margin:0 auto;padding:1.5rem 16px 4rem}
+.nav{display:flex;flex-wrap:wrap;gap:.4rem .9rem;align-items:center;padding:.6rem 0 1rem;border-bottom:1px solid var(--line);margin-bottom:1.5rem;font-size:.9rem}
+.nav a{color:var(--accent);text-decoration:none}.nav a:hover{text-decoration:underline}
+.nav .cur{font-weight:700;color:var(--fg)}
+.nav button{margin-left:auto;background:var(--soft);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:.25rem .7rem;cursor:pointer;font:inherit}
+h1,h2,h3,h4{line-height:1.35;margin:2rem 0 .8rem;scroll-margin-top:1rem}
+h1{font-size:1.9rem;border-bottom:1px solid var(--line);padding-bottom:.4rem;margin-top:.5rem}
+h2{font-size:1.45rem;border-bottom:1px solid var(--line);padding-bottom:.3rem}
+h3{font-size:1.2rem}h4{font-size:1.05rem}
+a{color:var(--accent)}
+p,ul,ol,blockquote,table,pre,details{margin:0 0 1rem}
+li{margin:.2rem 0}
+blockquote{margin-left:0;padding:.6rem 1rem;background:var(--quote);border-left:4px solid var(--accent);border-radius:0 6px 6px 0;color:var(--fg)}
+blockquote p:last-child{margin-bottom:0}
+code{background:var(--code);padding:.15em .4em;border-radius:5px;font:.88em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+pre{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:1rem;overflow-x:auto;line-height:1.5}
+pre code{background:none;padding:0;font-size:.85rem}
+.tbl{overflow-x:auto;margin:0 0 1rem}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--line);padding:.45rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--soft)}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--soft) 55%,transparent)}
+hr{border:0;border-top:1px solid var(--line);margin:2rem 0}
+details{border:1px solid var(--line);border-radius:8px;padding:.5rem 1rem;background:var(--soft)}
+summary{cursor:pointer;font-weight:600;color:var(--accent)}
+details[open] summary{margin-bottom:.5rem}
+input[type=checkbox]{margin-right:.4rem}
+li:has(>input[type=checkbox]){list-style:none;margin-left:-1.2rem}
+@media (max-width:600px){body{font-size:15px}h1{font-size:1.5rem}h2{font-size:1.25rem}}
+@media print{.nav button{display:none}details{border:0;background:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="nav"><a href="../README.html">README</a><a href="../01-核心考点详解.html">01 核心考点</a><a href="../02-场景与答题技巧.html">02 场景与技巧</a><a href="../03-练习题库.html">03 练习题库</a><a href="../progress.html">进度</a><a href="../review_report.html">审查报告</a><a href="../study/D1-智能体架构与编排-详解.html">D1</a><span class="cur">D2</span><a href="../study/D3-ClaudeCode配置与工作流-详解.html">D3</a><a href="../study/D4-提示工程与结构化输出-详解.html">D4</a><a href="../study/D5-上下文管理与可靠性-详解.html">D5</a><button id="t" type="button" aria-label="切换主题">◐ 主题</button></nav>
+<main>
+<h1 id="p-p-p">D2 详解 · Tool Design &amp; MCP Integration（工具设计与 MCP 集成）</h1>
+<blockquote>
+<p><strong>权重 18% · 约 11 题</strong>
+<strong>主考场景</strong>：场景 1（客服工具）、场景 3（研究工具）、场景 4（开发者生产力）、场景 6（数据抽取）
+<strong>前置</strong>：基础补课完成；MCP 没接触过没关系，本册第 2.4 节从零讲起。
+<strong>版本</strong>：已对照官方 Exam Guide v1.1（Domain 2 的 5 条任务陈述 + 附录）补充；带「📌 官方补充」标记的段落直接来自官方指南。</p>
+</blockquote>
+<hr>
+<h2 id="h2">0. 本领域总览</h2>
+<p><strong>考什么</strong>：能不能设计&quot;模型会用对&quot;的工具——描述怎么写、错误怎么返回、一个智能体给几个工具、<code>tool_choice</code> 怎么设、MCP 怎么配置。</p>
+<p><strong>核心思维</strong>：<strong>工具描述是写给模型的提示词；工具错误是写给模型的指令。</strong> 模型不会&quot;猜&quot;你的工具怎么用，它只依据你写的文字行动。</p>
+<p><strong>题型特征</strong>：本领域错误答案集中在模式 <strong>1（更大模型）、4（关键词路由器）、5（合并工具——作为&quot;第一步&quot;过大）、7（对永久性错误盲重试）、8（隐藏失败）</strong>，以及一个特殊信号：<strong>超纲选项（embedding 模型 / 向量数据库实现细节等）直接排除</strong>。</p>
+<blockquote>
+<p>注意&quot;最有效的第一步&quot;类题干：官方样题里，&quot;合并成一个工具&quot;并不是被判为&quot;无效&quot;，而是被判为<strong>对&quot;描述太简略&quot;这个根因来说过大、不是第一步</strong>。先修描述，再谈拆分/合并。</p>
+</blockquote>
+<hr>
+<h2 id="h2">2.1 设计带清晰描述的工具接口（任务陈述 2.1）</h2>
+<h3 id="h3">是什么</h3>
+<p>模型决定&quot;调用哪个工具、传什么参数&quot;，依据的只有工具名和描述文字。描述就是工具的&quot;使用说明书 + 路由信号&quot;。</p>
+<h3 id="h3">好描述回答四件事</h3>
+<ol>
+<li><strong>做什么</strong>（功能）</li>
+<li><strong>什么时候该用</strong>（触发场景）</li>
+<li><strong>什么时候不该用</strong>（边界，避免与相似工具混淆）</li>
+<li><strong>参数什么含义、什么格式</strong>（输入契约）</li>
+</ol>
+<h3 id="h3">示意对比</h3>
+<p>坏描述：</p>
+<blockquote>
+<p><code>lookup_order</code>: 查询订单</p>
+</blockquote>
+<p>好描述：</p>
+<blockquote>
+<p><code>lookup_order</code>：按订单号查询订单详情（状态、金额、收货地址）。当用户提供了订单号并想了解订单状态时使用。不要用于按用户名搜订单（那要用 search_orders）。参数 order_id：字符串，格式 ORD-XXXXXXXX。订单不存在时返回结构化错误。</p>
+</blockquote>
+<h3 id="h3">考点拆解</h3>
+<ul>
+<li>&quot;模型选错工具&quot; → 先查<strong>描述层</strong>（描述模糊/工具职责重叠），不是模型层</li>
+<li>两个工具描述重叠 → 模型摇摆；修复 = 划清边界 + 裁剪</li>
+</ul>
+<h3 id="h3">📌 官方补充（Exam Guide v1.1）</h3>
+<ul>
+<li><strong>描述是 LLM 选工具的主要依据</strong>；描述过于简略（如 &quot;Retrieves customer information&quot; / &quot;Retrieves order details&quot;）且两个工具接受相似的标识符格式时，选择就不可靠。</li>
+<li>好描述要写进：<strong>输入格式、示例查询、边缘情况、边界说明（何时用它、何时用相近工具）</strong>。</li>
+<li><strong>重名/近义描述造成误路由</strong>：如 <code>analyze_content</code> 与 <code>analyze_document</code> 描述几乎一样。</li>
+<li><strong>系统提示词也会影响选工具</strong>：带关键词倾向的指令可能与工具之间产生&quot;非预期关联&quot;，甚至<strong>压过</strong>写得好的工具描述。→ 审查系统提示里是否有这类关键词敏感的措辞。</li>
+<li>两种合法的结构性修法：<ul>
+<li><strong>重命名 + 改描述</strong>消除功能重叠（如 <code>analyze_content</code> → <code>extract_web_results</code>，描述限定为网页）。</li>
+<li><strong>把通用工具拆成目的明确的工具</strong>，各有定义好的输入/输出契约（如 <code>analyze_document</code> → <code>extract_data_points</code> / <code>summarize_content</code> / <code>verify_claim_against_source</code>）。</li>
+</ul>
+</li>
+</ul>
+<h3 id="h3">考点陷阱</h3>
+<ul>
+<li>&quot;换更大的模型提升工具选择能力&quot;（模式 1）</li>
+<li>&quot;加 5–8 条 few-shot 示范正确路由&quot;：增加 token 开销，没修到根因（描述太简略）。</li>
+<li>&quot;在每轮前加关键词/标识符解析的路由层&quot;（模式 4）：过度设计，绕过 LLM 的语言理解。</li>
+<li>&quot;把两个相似工具合并成一个 <code>lookup_entity</code>&quot;：<strong>是合法的架构选择，但对&quot;描述简略&quot;这个问题来说工作量大于&quot;第一步&quot;应有的范围</strong>；先扩写描述。（&quot;合并掩盖真问题&quot;是模式 5 的常见说法，答题时以&quot;最小的第一步&quot;为准。）</li>
+</ul>
+<h3 id="h3">记忆点</h3>
+<blockquote>
+<p><strong>工具选错，先查描述，别查模型；描述先修，拆分/合并是后手。</strong></p>
+</blockquote>
+<hr>
+<h2 id="p">2.2 MCP 工具的结构化错误响应（任务陈述 2.2）</h2>
+<h3 id="h3">是什么</h3>
+<p>工具失败时，怎么把失败告诉模型。MCP 用 <strong><code>isError</code> 标志</strong>标记工具结果的错误。</p>
+<h3 id="h3">三种失败返回方式对比（必考）</h3>
+<div class="tbl"><table><thead><tr>
+<th>方式</th>
+<th>模型的 reaction</th>
+<th>判定</th>
+</tr>
+</thead><tbody><tr>
+<td>抛原始异常堆栈</td>
+<td>看不懂，可能盲目重试</td>
+<td>✗</td>
+</tr>
+<tr>
+<td>返回空的成功结果（&quot;没找到数据&quot;）</td>
+<td>以为任务成功，基于不完整信息继续</td>
+<td>✗✗ 最危险（模式 8）</td>
+</tr>
+<tr>
+<td>笼统的 &quot;Operation failed&quot;</td>
+<td>无法判断该重试、换路还是升级</td>
+<td>✗（官方点名的反模式）</td>
+</tr>
+<tr>
+<td>结构化错误：<code>isError: true</code> + 类别 + 是否可重试 + 人类可读说明</td>
+<td>能自我纠正（补参数/换工具/升级）</td>
+<td>✓</td>
+</tr>
+</tbody></table></div>
+<h3 id="h3">好的错误消息包含三件事</h3>
+<ol>
+<li><strong>什么失败了</strong>（哪个工具、哪个操作）</li>
+<li><strong>为什么</strong>（缺参数/未找到/权限/上游超时——区分可修复与不可修复）</li>
+<li><strong>调用方下一步做什么</strong>（&quot;请提供 order_id&quot;/&quot;此错误不可重试，请升级人工&quot;）</li>
+</ol>
+<h3 id="h3">考点拆解</h3>
+<ul>
+<li><strong>重试判断</strong>：参数错误、瞬时故障可以纠正后重试；&quot;订单不存在&quot;&quot;权限不足&quot;是永久错误——对它们盲重试是错的（模式 7）</li>
+<li><strong>错误要可行动</strong>：模型读到错误就知道下一步，这是 2.2 的灵魂</li>
+</ul>
+<h3 id="h3">📌 官方补充（Exam Guide v1.1）</h3>
+<p><strong>四类错误要能区分</strong>：</p>
+<div class="tbl"><table><thead><tr>
+<th>类别</th>
+<th>例子</th>
+<th>典型处理</th>
+</tr>
+</thead><tbody><tr>
+<td>transient（一过性）</td>
+<td>超时、服务暂不可用</td>
+<td>可重试</td>
+</tr>
+<tr>
+<td>validation（校验）</td>
+<td>输入非法/缺参数</td>
+<td>修正输入后重试</td>
+</tr>
+<tr>
+<td>business（业务规则）</td>
+<td>政策违规（如超退款上限）</td>
+<td><strong>不可重试</strong>；返回 <code>retriable: false</code> + <strong>面向客户的说明</strong>，让智能体能得体地转述</td>
+</tr>
+<tr>
+<td>permission（权限）</td>
+<td>无权访问</td>
+<td>不可重试；换路径或升级</td>
+</tr>
+</tbody></table></div>
+<ul>
+<li>官方推荐的结构化元数据：<strong><code>errorCategory</code>（transient / validation / permission）+ <code>isRetryable</code> 布尔值 + 人类可读描述</strong>。统一的 &quot;Operation failed&quot; 会让智能体无法做出恰当的恢复决策；<code>isRetryable</code> 能避免浪费重试。</li>
+<li><strong>访问失败 ≠ 有效的空结果</strong>（官方点名的重点）：<ul>
+<li><strong>访问失败</strong>（超时、连不上）→ 需要重试/恢复决策，必须用错误返回；</li>
+<li><strong>有效空结果</strong>（查询成功，只是没有匹配）→ 是<strong>成功</strong>，正常返回空集合。</li>
+<li>把前者伪装成后者 = 模式 8；把后者当成错误又会触发无谓的重试。</li>
+</ul>
+</li>
+<li><strong>子智能体内部先做本地恢复</strong>：一过性错误（超时等）在子智能体内部重试/处理；<strong>只把解决不了的错误上报给 coordinator</strong>，并带上<strong>部分结果 + 已尝试过什么</strong>（与 D5 的 5.3 联动）。</li>
+<li>所以&quot;盲目重试&quot;（模式 7）指的是对<strong>永久性错误/源数据缺失</strong>反复重试；对一过性错误的<strong>本地、有限次</strong>重试是正确做法，别把它和模式 7 混为一谈。</li>
+</ul>
+<h3 id="h3">记忆点</h3>
+<blockquote>
+<p><strong>错误要可行动、带类别和可重试标志；失败不能装成功，空结果不能装失败。</strong></p>
+</blockquote>
+<hr>
+<h2 id="h2">2.3 工具在智能体间的分布与 tool_choice 配置（任务陈述 2.3）</h2>
+<h3 id="h3">是什么</h3>
+<p>给每个智能体配多少工具、配哪些工具，以及怎么用 <code>tool_choice</code> 控制模型这一轮是否/调用哪个工具。</p>
+<h3 id="h3">三原则</h3>
+<ol>
+<li><strong>少而精</strong>：每个智能体只拿与它角色相关的工具。客服 agent 不需要部署工具，研究 agent 不需要 shell。</li>
+<li><strong>职责不重叠</strong>：两个工具干同一件事 → 模型摇摆；裁剪或划清边界。</li>
+<li><strong>最小权限</strong>：用 <code>tools</code>/<code>allowedTools</code> 配置；只查数据的子智能体不给写权限。</li>
+</ol>
+<h3 id="h3">考点拆解</h3>
+<p>经典题：&quot;一个智能体配了 40 多个工具、不少功能重叠、经常选错&quot; → 正确 = <strong>按角色裁剪 + 重写描述划清边界</strong>；错误 = 更大模型（模式 1）、把全部工具说明堆进系统提示（上下文膨胀 + 层错误）、直接合并成&quot;万能工具&quot;（把本该先修的描述问题变成更大的改造，模式 5）。</p>
+<h3 id="h3">📌 官方补充（Exam Guide v1.1）</h3>
+<p><strong>工具太多会降低选择可靠性</strong>：官方举例——给一个智能体 <strong>18 个工具 vs 4–5 个</strong>，决策复杂度上升、选择变差。</p>
+<p><strong>专业外的工具会被误用</strong>：如让 synthesis（综合）智能体拿到 web 搜索工具，它会去搜索，越过自己的职责。→ 把每个子智能体的工具限定在其角色内。</p>
+<p><strong>受限替代 + 范围受控的跨角色工具</strong>：</p>
+<ul>
+<li>用<strong>受限工具替换通用工具</strong>：如把通用 <code>fetch_url</code> 换成会校验文档 URL 的 <code>load_document</code>。</li>
+<li>为<strong>高频的跨角色需求</strong>提供<strong>范围受控的小工具</strong>：如给 synthesis 智能体一个 <code>verify_fact</code>（只做简单核对），<strong>复杂核查仍经 coordinator 委派给搜索智能体</strong>——既减少往返，又不越权。</li>
+</ul>
+<p><strong><code>tool_choice</code> 三种取值（附录必考）</strong>：</p>
+<div class="tbl"><table><thead><tr>
+<th>取值</th>
+<th>行为</th>
+<th>何时用</th>
+</tr>
+</thead><tbody><tr>
+<td><code>&quot;auto&quot;</code></td>
+<td>模型<strong>可能直接返回文本</strong>而不调用工具</td>
+<td>一般对话/可选工具</td>
+</tr>
+<tr>
+<td><code>&quot;any&quot;</code></td>
+<td><strong>必须调用某个工具</strong>，但由模型选哪个</td>
+<td>保证拿到结构化输出，且文档类型未知、有多个抽取 schema 时</td>
+</tr>
+<tr>
+<td>强制指定 <code>{&quot;type&quot;: &quot;tool&quot;, &quot;name&quot;: &quot;...&quot;}</code></td>
+<td><strong>必须调用指定的这个工具</strong></td>
+<td>要求某个工具<strong>先</strong>执行（如先 <code>extract_metadata</code>，再做 enrichment），后续步骤放到<strong>下一轮</strong>继续</td>
+</tr>
+</tbody></table></div>
+<h3 id="h3">记忆点</h3>
+<blockquote>
+<p><strong>工具少而精、职责不重叠、权限最小化；要&quot;必调工具&quot;用 any，要&quot;必调某个&quot;用强制。</strong></p>
+</blockquote>
+<hr>
+<h2 id="p">2.4 将 MCP 服务器集成进 Claude Code 与智能体工作流（任务陈述 2.4）</h2>
+<h3 id="h3">是什么</h3>
+<p>MCP（Model Context Protocol）是连接模型与外部工具/数据的标准协议。Claude Code 和 Agent SDK 都通过 MCP 服务器接入外部能力。</p>
+<h3 id="h3">三种原语（高频考点：该用哪个）</h3>
+<div class="tbl"><table><thead><tr>
+<th>原语</th>
+<th>是什么</th>
+<th>比喻</th>
+</tr>
+</thead><tbody><tr>
+<td><strong>tools</strong></td>
+<td>模型可调用执行的动作（查询、写入、部署）</td>
+<td>&quot;手&quot;</td>
+</tr>
+<tr>
+<td><strong>resources</strong></td>
+<td>可读取的数据；官方强调用它暴露<strong>内容目录/目录结构</strong></td>
+<td>&quot;书架 / 目录&quot;</td>
+</tr>
+<tr>
+<td><strong>prompts</strong></td>
+<td>可复用的提示模板</td>
+<td>&quot;标准作业程序&quot;</td>
+</tr>
+</tbody></table></div>
+<p>判断口诀：<strong>模型要主动&quot;做&quot;什么 → tools；模型要先&quot;看到有哪些数据&quot; → resources；固定话术模板 → prompts。</strong></p>
+<h3 id="p">.mcp.json 配置（示意）</h3>
+<pre><code class="language-json">{
+  &quot;mcpServers&quot;: {
+    &quot;order-db&quot;: {
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [&quot;servers/order-server.js&quot;],
+      &quot;env&quot;: { &quot;ORDER_API_KEY&quot;: &quot;${ORDER_API_KEY}&quot; }
+    }
+  }
+}
+</code></pre>
+<ul>
+<li>项目级配置文件，提交进仓库供团队共享</li>
+<li><strong>环境变量展开 <code>${VAR}</code></strong>（官方例：<code>${GITHUB_TOKEN}</code>）：密钥放环境变量/CI secrets，<strong>绝不进文件</strong></li>
+<li>每个开发者用自己的环境注入自己的密钥</li>
+</ul>
+<h3 id="h3">考点陷阱</h3>
+<ul>
+<li>密钥写进 <code>.mcp.json</code> 提交（安全错误）</li>
+<li>密钥写进系统提示词（荒谬且危险）</li>
+<li>每人手改本地配置不共享（模式 10 变体：不可持续）</li>
+</ul>
+<h3 id="h3">📌 官方补充（Exam Guide v1.1）</h3>
+<p><strong>配置作用域</strong>：</p>
+<div class="tbl"><table><thead><tr>
+<th>位置</th>
+<th>范围</th>
+<th>放什么</th>
+</tr>
+</thead><tbody><tr>
+<td><strong><code>.mcp.json</code>（项目级）</strong></td>
+<td>随仓库共享给全队</td>
+<td>团队共用的工具集成</td>
+</tr>
+<tr>
+<td><strong><code>~/.claude.json</code>（用户级）</strong></td>
+<td>仅个人</td>
+<td><strong>个人/实验性</strong>服务器</td>
+</tr>
+</tbody></table></div>
+<ul>
+<li>两处配置的服务器<strong>同时可用</strong>。</li>
+<li><strong>所有已配置 MCP 服务器的工具在连接时被发现，并同时可供智能体使用</strong>。</li>
+<li><strong>resources = 内容目录</strong>：用来暴露&quot;有什么&quot;（如 issue 摘要、文档层级、数据库 schema），让智能体<strong>一开始就看见可用数据</strong>，减少探索性的工具调用。</li>
+<li><strong>MCP 工具描述要写得详细</strong>（能力与输出）。描述简略时，智能体会倾向于用内置工具（如 Grep），而不用能力更强的 MCP 工具。</li>
+<li><strong>优先用现成的社区 MCP 服务器</strong>做标准集成（如 Jira）；<strong>只有团队特有的工作流才自建</strong>。</li>
+<li>考试不涉及 MCP 服务器的部署/托管（基础设施、网络、容器编排属于超纲）。</li>
+</ul>
+<h3 id="h3">记忆点</h3>
+<blockquote>
+<p><strong>动作用 tools，目录与参考数据用 resources；共享配置进 <code>.mcp.json</code>，个人实验放 <code>~/.claude.json</code>；密钥进环境变量，不进仓库。</strong></p>
+</blockquote>
+<hr>
+<h2 id="h2">2.5 内置工具的选择与使用（任务陈述 2.5）</h2>
+<h3 id="h3">选型表（直接对应考点）</h3>
+<div class="tbl"><table><thead><tr>
+<th>需求</th>
+<th>正确工具</th>
+<th>原因</th>
+</tr>
+</thead><tbody><tr>
+<td>按文件名/路径模式找文件</td>
+<td><strong>Glob</strong></td>
+<td>轻量，不读内容</td>
+</tr>
+<tr>
+<td>按内容找代码/文本</td>
+<td><strong>Grep</strong>（正则）</td>
+<td>直接搜内容，不撑爆上下文</td>
+</tr>
+<tr>
+<td>读特定文件内容</td>
+<td><strong>Read</strong></td>
+<td>需要时才读</td>
+</tr>
+<tr>
+<td>改文件</td>
+<td><strong>Edit/Write</strong></td>
+<td>精确修改</td>
+</tr>
+<tr>
+<td>跑命令/测试</td>
+<td><strong>Bash</strong></td>
+<td>执行</td>
+</tr>
+<tr>
+<td>大范围代码库探索</td>
+<td><strong>Explore subagent</strong> + Grep/Glob</td>
+<td>保持主上下文干净</td>
+</tr>
+</tbody></table></div>
+<h3 id="h3">考点拆解</h3>
+<ul>
+<li>&quot;在大型代码库找某函数的所有调用点&quot; → Grep（+ Glob 先缩小范围），<strong>不是</strong> Read 全部文件 / Bash <code>cat</code>（上下文爆炸 + 触发 lost-in-the-middle）</li>
+<li><strong>embedding 模型 / 向量数据库实现细节明确超纲</strong>（官方 Out-of-Scope）——选项里出现直接排除</li>
+<li>关键词路由器/分类器当&quot;第一步&quot; → 模式 4，过度设计，绕过模型已有理解力</li>
+</ul>
+<h3 id="h3">📌 官方补充（Exam Guide v1.1）</h3>
+<ul>
+<li><strong>Edit 依赖唯一匹配的文本锚点</strong>：当要改的文本在文件里<strong>不唯一</strong>、Edit 失败时，<strong>回退到 Read 读完整文件 + Write 写回</strong>。</li>
+<li><strong>渐进式理解代码库</strong>：先用 <strong>Grep 找入口</strong>，再用 <strong>Read 顺着 import 追踪流程</strong>；不要一开始就把所有文件读进来。</li>
+<li><strong>跨包装模块追踪函数用法</strong>：先<strong>找出模块导出的所有名称</strong>（包括被重新导出/包装后的名字），<strong>再对每个名称分别在代码库里搜索</strong>——只搜原函数名会漏掉通过包装层调用的地方。</li>
+<li>Glob 用于文件名模式（如 <code>**/*.test.tsx</code>）。</li>
+</ul>
+<h3 id="h3">记忆点</h3>
+<blockquote>
+<p><strong>Glob 找文件，Grep 找内容；Read 按需；Edit 找不到唯一锚点就 Read+Write；先 Grep 找入口再 Read 追 import。</strong></p>
+</blockquote>
+<hr>
+<h2 id="h2">D2 必背清单</h2>
+<ul>
+<li><input disabled="" type="checkbox"> 工具描述要素：功能/何时用/何时不用/参数含义；加上输入格式、示例查询、边缘情况、边界</li>
+<li><input disabled="" type="checkbox"> 选错工具 → 先修描述层，不修模型层；系统提示里的关键词措辞也可能压过工具描述</li>
+<li><input disabled="" type="checkbox"> 消除重叠：重命名 + 改描述，或把通用工具拆成目的明确的工具</li>
+<li><input disabled="" type="checkbox"> MCP 错误用 <code>isError</code> 标记；带 <code>errorCategory</code>（transient/validation/permission）+ <code>isRetryable</code> + 人类可读说明</li>
+<li><input disabled="" type="checkbox"> 业务规则违规：<code>retriable: false</code> + 面向客户的说明；不要用笼统的 &quot;Operation failed&quot;</li>
+<li><input disabled="" type="checkbox"> <strong>访问失败（需恢复决策）≠ 有效空结果（成功）</strong>；失败不能伪装成空成功（模式 8）</li>
+<li><input disabled="" type="checkbox"> 子智能体先本地恢复一过性错误，只上报解决不了的，附部分结果 + 已尝试内容</li>
+<li><input disabled="" type="checkbox"> 区分可修复 vs 永久错误；永久错误不盲重试（模式 7），一过性错误本地有限次重试是对的</li>
+<li><input disabled="" type="checkbox"> 工具分布：少而精（4–5 个而非 18 个）、不重叠、最小权限；专业外工具会被误用</li>
+<li><input disabled="" type="checkbox"> 受限替代（<code>fetch_url</code> → <code>load_document</code>）；范围受控的跨角色工具（<code>verify_fact</code>）+ 复杂情形仍经 coordinator</li>
+<li><input disabled="" type="checkbox"> <code>tool_choice</code>：<code>&quot;auto&quot;</code>（可能返回文本）/ <code>&quot;any&quot;</code>（必调某个工具）/ 强制指定（必调这个，后续步骤下一轮）</li>
+<li><input disabled="" type="checkbox"> MCP 三原语：tools 动作 / resources 内容目录 / prompts 模板</li>
+<li><input disabled="" type="checkbox"> <code>.mcp.json</code>（项目共享）+ <code>${VAR}</code> 展开；<code>~/.claude.json</code>（个人/实验）；两者同时可用</li>
+<li><input disabled="" type="checkbox"> MCP 工具描述写详细，否则智能体偏向内置 Grep；标准集成优先社区服务器，团队特有才自建</li>
+<li><input disabled="" type="checkbox"> Glob 找文件、Grep 找内容；Explore subagent 做大范围探索</li>
+<li><input disabled="" type="checkbox"> Edit 锚点不唯一 → Read + Write；先 Grep 找入口再 Read 追 import；包装层要先列出所有导出名</li>
+<li><input disabled="" type="checkbox"> 超纲：embedding/向量库实现、computer use、fine-tuning、MCP 服务器部署</li>
+</ul>
+<h2 id="h2">D2 自测（10 题，答案在最后）</h2>
+<p><strong>S1（单选）</strong> 哪个工具描述最可能让模型用对？</p>
+<ul>
+<li>A. <code>search_docs</code>：搜索文档</li>
+<li>B. <code>search_docs</code>：强大的文档搜索工具，快速准确，支持所有格式</li>
+<li>C. <code>search_docs_v2_final</code>：新版搜索工具，请使用这个</li>
+<li>D. <code>search_docs</code>：按关键词搜索内部 API 文档。当用户询问&quot;某接口怎么用/参数是什么&quot;时使用；查询业务数据时不要用（改用 query_db）。参数 query：字符串，建议 1–10 个关键词。返回相关文档段落列表及来源链接。</li>
+</ul>
+<p><strong>S2（多选：Select TWO）</strong> MCP 工具失败时，结构化错误响应应该包含什么？</p>
+<ul>
+<li>A. 原始异常堆栈，让模型自己分析</li>
+<li>B. 失败类别与原因（如 transient / validation / permission）及是否可重试（<code>isRetryable</code>）</li>
+<li>C. 对用户的道歉语句</li>
+<li>D. 调用方的下一步行动建议（补参数/换工具/升级人工）</li>
+</ul>
+<p><strong>S3（单选）</strong> 客服智能体配置了 35 个工具，其中 8 个查询订单的工具功能重叠，经常选错。最佳修复是什么？</p>
+<ul>
+<li>A. 按实际角色需要裁剪工具集，并重写保留工具的描述、划清边界与触发场景</li>
+<li>B. 把 8 个订单查询工具合并成一个万能订单工具</li>
+<li>C. 换更大的模型提升选择能力</li>
+<li>D. 在系统提示里列出全部 35 个工具的说明帮模型选择</li>
+</ul>
+<p><strong>S4（单选）</strong> 团队通过仓库共享 MCP 配置，但服务器需要 API 密钥。正确做法是？</p>
+<ul>
+<li>A. 把密钥写进 .mcp.json 一起提交</li>
+<li>B. 把密钥写进 CLAUDE.md 让大家都能看到</li>
+<li>C. .mcp.json 里用 ${API_KEY} 引用环境变量，密钥由各人环境/CI secrets 注入</li>
+<li>D. 不共享配置，每人自建一个服务器</li>
+</ul>
+<p><strong>S5（单选）</strong> 内部 wiki 有数百篇文档，团队希望智能体<strong>一开始就能看到有哪些文档（目录/层级）</strong>，减少盲目搜索式的探索性工具调用。MCP 用哪个原语最合适？</p>
+<ul>
+<li>A. tools（让模型每次想了解时调用一个&quot;列出文档&quot;的工具）</li>
+<li>B. resources（把文档目录/层级作为内容目录暴露出来）</li>
+<li>C. prompts（把文档目录写进提示模板）</li>
+<li>D. fine-tune 一个模型记住 wiki 内容</li>
+</ul>
+<p><strong>S6（多选：Select TWO）</strong> 智能体需要在 monorepo 里找出 <code>calcTax</code> 函数的所有调用位置。哪两项是合理做法？</p>
+<ul>
+<li>A. 用 Grep 按正则 <code>calcTax</code> 搜内容，必要时配合 Glob 先缩小范围</li>
+<li>B. 用 Read 逐个读取所有 .ts 文件，在上下文里分析</li>
+<li>C. 给代码库做 embeddings 存入向量数据库做语义检索</li>
+<li>D. 用 Explore subagent 做大范围探索，再返回精确定位</li>
+</ul>
+<p><strong>S7（单选）</strong> 订单查询工具在上游服务超时时返回 <code>{&quot;results&quot;: []}</code>（成功状态）。coordinator 因此向客户答复&quot;您名下没有订单&quot;，而该客户其实有订单。最有效的修复是什么？</p>
+<ul>
+<li>A. 在工具描述里补一句&quot;结果为空时，请再核实一次&quot;</li>
+<li>B. 在工具内部做指数退避重试 3 次，仍无结果就返回空数组</li>
+<li>C. 工具区分两种情形：超时返回 <code>isError: true</code> + <code>errorCategory: &quot;transient&quot;</code> + <code>isRetryable: true</code>；只有查询成功且无匹配时才返回空结果（成功）</li>
+<li>D. 失败时统一返回 &quot;Operation failed&quot;，由模型自行判断下一步</li>
+</ul>
+<p><strong>S8（单选）</strong> 文档抽取服务定义了 <code>extract_invoice</code>、<code>extract_contract</code>、<code>extract_receipt</code> 三个抽取工具，上传的文档类型事先未知。<code>tool_choice: &quot;auto&quot;</code> 时，模型偶尔直接用文字回复而不调用任何工具。要保证每次都得到结构化结果，并且仍由模型根据文档选择合适的抽取工具，应该怎么设置？</p>
+<ul>
+<li>A. <code>tool_choice: &quot;any&quot;</code></li>
+<li>B. 强制指定 <code>{&quot;type&quot;: &quot;tool&quot;, &quot;name&quot;: &quot;extract_invoice&quot;}</code></li>
+<li>C. 保持 <code>&quot;auto&quot;</code>，在系统提示里强调&quot;必须调用工具&quot;</li>
+<li>D. 先加一个独立的文档分类步骤，根据结果把请求路由到对应的单个工具</li>
+</ul>
+<p><strong>S9（单选）</strong> 合同审阅系统里，&quot;条款比对&quot;子智能体拥有通用的 <code>fetch_url</code> 工具，经常抓取到并非合同正文的网页（如登录页、广告页）并据此比对。最有效的修复是什么？</p>
+<ul>
+<li>A. 在系统提示里列出允许访问的域名，并要求子智能体遵守</li>
+<li>B. 再给子智能体加一个搜索工具，用来交叉验证抓取结果</li>
+<li>C. 把 <code>fetch_url</code> 的返回内容统一截断到 2000 字</li>
+<li>D. 用会校验文档 URL 的 <code>load_document</code> 替换通用的 <code>fetch_url</code>，让该子智能体只能加载合法的合同文档</li>
+</ul>
+<p><strong>S10（多选：Select TWO）</strong> 团队想让所有人共用一个 GitHub 集成（需要访问令牌），同时有一位开发者想试用自己的实验性 MCP 服务器，且不影响同事。哪两项做法正确？</p>
+<ul>
+<li>A. 把共享的 GitHub 服务器写进每人各自的 <code>~/.claude.json</code></li>
+<li>B. 把共享服务器配置在项目的 <code>.mcp.json</code>，令牌用 <code>${GITHUB_TOKEN}</code> 引用环境变量</li>
+<li>C. 实验性服务器配置在该开发者的 <code>~/.claude.json</code>，它与项目服务器同时可用</li>
+<li>D. 把实验性服务器也提交进 <code>.mcp.json</code>，让其他人自行关闭</li>
+</ul>
+<hr>
+<h2 id="h2">D2 自测答案</h2>
+<p><strong>S1：D</strong> — 四要素齐全（功能/何时用/何时不用/参数格式），还给了返回说明。A 无信息量；B 是营销话术（&quot;强大&quot;&quot;快速&quot;不帮模型决策）；C 名字混乱且无说明。</p>
+<p><strong>S2：B、D</strong> — 结构化错误 = 类别/原因（含是否可重试）+ 可行动的下一步（2.2 核心）。A 是&quot;原始堆栈&quot;陷阱；C 道歉对模型行动无帮助。</p>
+<p><strong>S3：A</strong> — 裁剪 + 描述划界是 2.1/2.3 的正解。B 把职责重叠的问题变成更大的改造（作为&quot;第一步&quot;过大，且&quot;万能工具&quot;边界更模糊，模式 5）；C 是模式 1；D 上下文膨胀且层错误。</p>
+<p><strong>S4：C</strong> — 环境变量展开是官方机制。A 泄密；B 同样把密钥写进了会提交的文件；D 不可持续（模式 10 变体）。</p>
+<p><strong>S5：B</strong> — 要先&quot;看见有哪些数据&quot;（内容目录/层级），正是 resources 的官方用法：减少探索性工具调用。A 把目录浏览硬塞成每次都要调用的动作，正是官方希望避免的探索性调用；C 模板不是数据目录；D fine-tuning 超纲。</p>
+<p><strong>S6：A、D</strong> — Grep/Glob 是内容/文件搜索正解（2.5）；Explore subagent 是大范围探索的官方机制。B 上下文爆炸；C embedding/向量库实现细节超纲。</p>
+<p><strong>S7：C</strong> — 关键是区分&quot;访问失败&quot;与&quot;有效空结果&quot;：超时是访问失败，必须以结构化错误（类别 + 可重试）返回，coordinator 才能决定重试/换路/注明缺口；成功但无匹配才是空结果。A 靠提示词补救，而模型根本不知道这是超时；B 重试后仍把失败伪装成空成功（模式 8）——注意问题不在&quot;重试&quot;本身（一过性错误的本地有限次重试是对的），而在<strong>最终把失败当成功返回</strong>；D 笼统状态隐藏了类别与可重试性。</p>
+<p><strong>S8：A</strong> — <code>&quot;any&quot;</code> 保证模型必须调用某个工具，又让它自己选合适的抽取工具。B 强制指定一个工具，会把所有文档都当成发票处理；C 提示词强调仍是概率性的（<code>&quot;auto&quot;</code> 允许返回文本）；D 额外的分类步骤过度设计（模式 4），且没有解决&quot;可能不调用工具&quot;的问题。（强制指定的适用场景是&quot;某个工具必须先执行&quot;，如先 <code>extract_metadata</code> 再做 enrichment，后续步骤放到下一轮。）</p>
+<p><strong>S9：D</strong> — 用带校验的受限工具替换通用工具（2.3 官方技能）：把&quot;能抓任何 URL&quot;收窄为&quot;只能加载合法的合同文档&quot;。A 是提示层，概率性；B 扩大工具面，反而更易误用；C 截断与抓错页面无关。</p>
+<p><strong>S10：B、C</strong> — 共享集成放项目级 <code>.mcp.json</code> + <code>${VAR}</code> 展开令牌；个人/实验性服务器放用户级 <code>~/.claude.json</code>，且两处的服务器同时可用（2.4）。A 让每人手动配置，无法随仓库共享（模式 10 变体）；D 把个人实验强加给全队。</p>
+
+</main>
+</div>
+<script>
+(function(){var r=document.documentElement,b=document.getElementById('t');
+try{var s=localStorage.getItem('ccar-theme');if(s)r.setAttribute('data-theme',s)}catch(e){}
+b.addEventListener('click',function(){var d=r.getAttribute('data-theme');
+var cur=d||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
+var n=cur==='dark'?'light':'dark';r.setAttribute('data-theme',n);
+try{localStorage.setItem('ccar-theme',n)}catch(e){}})})();
+</script>
+</body>
+</html>

@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>レビューレポート：CCAR-F 学習資料 × 公式 Exam Guide v1.1</title>
+<style>
+:root{--bg:#fff;--fg:#1f2328;--muted:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--accent:#0969da;--quote:#eaf2fb;--code:#eff1f3}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1117;--fg:#e6edf3;--muted:#9198a1;--line:#3d444d;--soft:#151b23;--accent:#4493f8;--quote:#14233a;--code:#262c36}}
+:root[data-theme="dark"]{--bg:#0d1117;--fg:#e6edf3;--muted:#9198a1;--line:#3d444d;--soft:#151b23;--accent:#4493f8;--quote:#14233a;--code:#262c36}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.75 -apple-system,BlinkMacSystemFont,"Hiragino Sans","PingFang SC","Noto Sans CJK SC","Segoe UI",sans-serif}
+.wrap{max-width:60rem;margin:0 auto;padding:1.5rem 16px 4rem}
+.nav{display:flex;flex-wrap:wrap;gap:.4rem .9rem;align-items:center;padding:.6rem 0 1rem;border-bottom:1px solid var(--line);margin-bottom:1.5rem;font-size:.9rem}
+.nav a{color:var(--accent);text-decoration:none}.nav a:hover{text-decoration:underline}
+.nav .cur{font-weight:700;color:var(--fg)}
+.nav button{margin-left:auto;background:var(--soft);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:.25rem .7rem;cursor:pointer;font:inherit}
+h1,h2,h3,h4{line-height:1.35;margin:2rem 0 .8rem;scroll-margin-top:1rem}
+h1{font-size:1.9rem;border-bottom:1px solid var(--line);padding-bottom:.4rem;margin-top:.5rem}
+h2{font-size:1.45rem;border-bottom:1px solid var(--line);padding-bottom:.3rem}
+h3{font-size:1.2rem}h4{font-size:1.05rem}
+a{color:var(--accent)}
+p,ul,ol,blockquote,table,pre,details{margin:0 0 1rem}
+li{margin:.2rem 0}
+blockquote{margin-left:0;padding:.6rem 1rem;background:var(--quote);border-left:4px solid var(--accent);border-radius:0 6px 6px 0;color:var(--fg)}
+blockquote p:last-child{margin-bottom:0}
+code{background:var(--code);padding:.15em .4em;border-radius:5px;font:.88em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+pre{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:1rem;overflow-x:auto;line-height:1.5}
+pre code{background:none;padding:0;font-size:.85rem}
+.tbl{overflow-x:auto;margin:0 0 1rem}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--line);padding:.45rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--soft)}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--soft) 55%,transparent)}
+hr{border:0;border-top:1px solid var(--line);margin:2rem 0}
+details{border:1px solid var(--line);border-radius:8px;padding:.5rem 1rem;background:var(--soft)}
+summary{cursor:pointer;font-weight:600;color:var(--accent)}
+details[open] summary{margin-bottom:.5rem}
+input[type=checkbox]{margin-right:.4rem}
+li:has(>input[type=checkbox]){list-style:none;margin-left:-1.2rem}
+@media (max-width:600px){body{font-size:15px}h1{font-size:1.5rem}h2{font-size:1.25rem}}
+@media print{.nav button{display:none}details{border:0;background:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="nav"><a href="README.html">README</a><a href="01-核心考点详解.html">01 核心考点</a><a href="02-场景与答题技巧.html">02 场景与技巧</a><a href="03-练习题库.html">03 练习题库</a><a href="progress.html">进度</a><span class="cur">审查报告</span><a href="study/D1-智能体架构与编排-详解.html">D1</a><a href="study/D2-工具设计与MCP集成-详解.html">D2</a><a href="study/D3-ClaudeCode配置与工作流-详解.html">D3</a><a href="study/D4-提示工程与结构化输出-详解.html">D4</a><a href="study/D5-上下文管理与可靠性-详解.html">D5</a><button id="t" type="button" aria-label="切换主题">◐ 主题</button></nav>
+<main>
+<h1 id="h1">レビューレポート：CCAR-F 学習資料 × 公式 Exam Guide v1.1</h1>
+<ul>
+<li>対象：<code>claude-certified-architect/</code> 配下の全 11 ファイル（README / 01 / 02 / 03 / progress / study/D1–D5）</li>
+<li>照合元：Claude Certified Architect – Foundations <strong>Exam Guide v1.1（42 ページ、2026 年 11 月施行）</strong> の全文</li>
+<li>照合できなかったもの：公式認証ページ（skilljar）は HTTP 403 で閲覧不可。Exam Guide 以外の事実（価格改定の経緯、日本語受験、Partner Network 等）は未確認</li>
+<li>作成日：2026-12-21</li>
+</ul>
+<h2 id="h2">総評</h2>
+<p>試験の骨格（60 問・120 分・720 点・5 領域の配点・6 シナリオ・出題範囲外）は公式と一致している。ずれが大きいのは次の 3 点。</p>
+<ol>
+<li>README に、公式ガイドに根拠のない記述がある。</li>
+<li>30 の task statement のうち、細目を落としているものが多い。</li>
+<li>練習問題のうち数問は、正解が公式の考え方と食い違っている。</li>
+</ol>
+<h2 id="h2">1. README の事実関係（公式ガイドに根拠なし）</h2>
+<div class="tbl"><table><thead><tr>
+<th>箇所</th>
+<th>記述</th>
+<th>状況</th>
+</tr>
+</thead><tbody><tr>
+<td><code>README.md:17</code></td>
+<td>「約 135 分の総在場時間」</td>
+<td>ガイドに記載なし</td>
+</tr>
+<tr>
+<td><code>README.md:22</code></td>
+<td>「英語または日語」</td>
+<td>ガイドに言語の記載なし</td>
+</tr>
+<tr>
+<td><code>README.md:23</code></td>
+<td>「open-book の更新評価」</td>
+<td>ガイドは「無料・non-proctored」としか書いていない</td>
+</tr>
+<tr>
+<td><code>README.md:25, 41, 93</code></td>
+<td>「Partner Network 会員・社用メールが必須」で、これが「唯一の行政上の障害」</td>
+<td>ガイドの登録手順は Partner Academy 経由としか書いておらず、会員資格の要件はない</td>
+</tr>
+<tr>
+<td><code>README.md:39</code> ほか</td>
+<td>CCAR-P、$99→$125 の値上げ日、2026-12-07 の改版</td>
+<td>ガイドに記載なし（$125 自体は一致）</td>
+</tr>
+</tbody></table></div>
+<ul>
+<li>誤りと断定はできない（公式ページを読めていない）。ただし日本語受験の可否と Partner Network は計画の前提になっているため、第 0 週に公式ページで確認する。</li>
+<li><strong>v1.1 の変更内容</strong>：Document Control によると v1.0 → v1.1 は「登録・本人確認・サポート」の更新のみ。出題内容は 7 月版から変わっていない。</li>
+<li><strong>領域別正答率</strong>：ガイド §10 によると、領域別の正答率は合否判定に使われない。合否は総合スケールスコアだけで決まる。README と <code>progress.md</code> の「領域 &lt;60% 不可」は自主基準としては有効だが、合格条件ではないと明記すべき。</li>
+<li><strong>内部矛盾</strong>：<code>02</code> の「60 題中 45 以上で通常は安全」は、README の「720 ≠ 72%」と矛盾する。</li>
+<li><strong>更新（recertification）</strong>：失効すると、全額を払って全試験を再受験する必要がある。内容が大きく変わると、再受験を求められることもある。README に書かれていなかった。</li>
+<li><strong>試験当日の注意</strong>：ID の氏名は登録名と完全一致が必要。氏名の修正は 1 回きり。試験会場では反映に 1 日かかる。アクセシビリティ対応は予約前に承認が必要。NDA に同意しないと返金なしで終了する。</li>
+</ul>
+<h2 id="h2">2. 公式の考え方と食い違う記述（優先度高）</h2>
+<ol>
+<li><strong>PostToolUse の役割</strong>（D1 §1.5「Pre 管拒絶、Post 管監査」）<ul>
+<li>公式 1.5 の PostToolUse の主用途はデータの<strong>正規化</strong>。Unix タイムスタンプ、ISO 8601、数値ステータスコードなど、MCP ツールごとにバラバラな形式を、モデルが処理する前に揃える。監査は主用途ではない。</li>
+<li>Pre フックは「拒否」だけでなく、人間へのエスカレーションなど<strong>代替ワークフローへのリダイレクト</strong>も含む。</li>
+</ul>
+</li>
+<li><strong>マルチパスレビューの定義</strong>（D4 §4.6、自測 S6 の C）<ul>
+<li>本文は「第 1 遍で粗選別、第 2 遍で疑わしいものだけ精査（ファネル型）」。</li>
+<li>公式の定義は、<strong>ファイル単位のローカル分析パスと、別途のファイル横断の統合パス</strong>。注意の希薄化を防ぐ目的で、サンプル Q12 がこれ。</li>
+<li>「並集を取り、相違点を人間が確認する」も本資料の推論。公式は、コンセンサス方式が間欠的なバグを落とす、としか言っていない。</li>
+</ul>
+</li>
+<li><strong>03 Q18 の B</strong>（<code>/compact</code> で重要な事実を保持）<ul>
+<li>公式 5.1 は逆に、<strong>progressive summarization</strong> が数値・日付・顧客の期待をぼかす、と警告している。</li>
+<li>公式の解は、要約履歴の外に置く永続的な <strong>「case facts」ブロック</strong>を毎回のプロンプトに含める方法。scratchpad ファイルは 5.4（コードベース探索）の文脈。</li>
+</ul>
+</li>
+<li><strong>D3 の「ルール置き場」の矛盾</strong><ul>
+<li>§3.1 の表は <code>packages/web</code> の規約をサブディレクトリの CLAUDE.md に置くとしている。</li>
+<li>§3.3 と 03 Q10 は、同じ <code>packages/web/**</code> を <code>.claude/rules/</code> + <code>paths</code> が正解としている。</li>
+<li>公式の判断基準は、規約が<strong>複数ディレクトリに散らばるか</strong>どうか（サンプル Q6: <code>**/*.test.tsx</code>）。</li>
+</ul>
+</li>
+<li><strong>「統合は常に誤り」</strong>（D1 §1.2「合併は永遠に誤り」、パターン 5）<ul>
+<li>公式サンプル Q2 は、統合を「有効な設計だが、記述不足への最初の一手としては手間がかかりすぎる」と説明している。</li>
+<li>公式 2.1 は逆に、汎用ツールを目的別ツールへ<strong>分割</strong>するやり方を挙げている。</li>
+<li>「常に誤り」ではなく「記述が曖昧なときの最初の一手としては誤り」が正確。</li>
+</ul>
+</li>
+<li><strong>サブエージェントの <code>allowedTools</code></strong>（D1 §1.3、<code>01</code> §D1）<ul>
+<li>公式の要点は、coordinator の <code>allowedTools</code> に <code>&quot;Task&quot;</code> が<strong>含まれていないとサブエージェントを呼べない</strong>こと（演習 4 にもある）。</li>
+<li>本文は <code>allowedTools</code> をサブエージェントの権限制限としてしか書いていなかった。</li>
+</ul>
+</li>
+<li><strong>ヒューリスティックの過一般化</strong><ul>
+<li>五ステップ法の「must/never/金が出たら決定論的な選択肢だけ残す」は、保証が要件のとき（サンプル Q1、必須の前提ステップ）にだけ当てはまる。</li>
+<li>エスカレーションの較正（サンプル Q3）の正解は、システムプロンプトの明示基準 + few-shot。</li>
+<li>ツール選択ミスの最初の一手（サンプル Q2）の正解は、ツール記述の拡充。</li>
+<li>「保証が要る」と「判断品質・較正を直す」を分ける一行が必要。「first step はインフラを足す前の最小の修正」という見方も必要（公式の誤答のルーティング層・分類器・統合はすべてこれで消える）。</li>
+</ul>
+</li>
+<li><strong>「2%」の出典</strong>（<code>01</code> 38 行目）<ul>
+<li>「考纲样题反复考…2% 违反率」とあるが、公式サンプル Q1 は「12% が get_customer をスキップ」。2% は 03 Q1 の創作。</li>
+</ul>
+</li>
+<li><strong>13 の誤答パターンの出典</strong><ul>
+<li>公式には存在しない、コミュニティ由来のリスト。出題側の傾向として書かれていたが、非公式と注記が必要。</li>
+<li>公式サンプルから、次の 2 つが足せる。<ul>
+<li>下流のエージェントに原因を押し付ける（サンプル Q7: 正解は coordinator の分解が狭すぎること）。</li>
+<li>最初の一手として過剰設計をする。</li>
+</ul>
+</li>
+<li>パターン 7（盲目的リトライ）は、一過性エラーへのサブエージェント内ローカルリトライ（公式 2.2、5.3）は正しい、という但し書きが必要。</li>
+<li>パターン 3 は、ラベル付き検証セットで較正したフィールド単位の信頼度による振り分けは正しい（5.5、4.6）、という但し書きが必要。</li>
+</ul>
+</li>
+</ol>
+<h2 id="h2">3. 抜けている出題範囲（領域別）</h2>
+<div class="tbl"><table><thead><tr>
+<th>タスク</th>
+<th>公式にあって資料にない／薄いもの</th>
+</tr>
+</thead><tbody><tr>
+<td>1.1</td>
+<td>反復上限を主たる終了条件にするのはアンチパターン（保険扱いは OK）。モデル主導の判断と事前固定の決定木の違い</td>
+</tr>
+<tr>
+<td>1.2</td>
+<td>hub-and-spoke（通信はすべて coordinator 経由）。クエリの複雑さに応じてサブエージェントを動的に選ぶ。分解が狭すぎるリスク。ギャップを見つけて再委任する反復ループ</td>
+</tr>
+<tr>
+<td>1.3</td>
+<td><strong>1 回の応答で複数の Task を出して並列化</strong>。コンテンツとメタデータ（URL、ページ番号）を分けた構造化データで渡す。coordinator のプロンプトは手順ではなく目標と品質基準を書く</td>
+</tr>
+<tr>
+<td>1.4</td>
+<td><strong>プログラム的な前提ゲート</strong>（get_customer が検証済み ID を返すまで process_refund をブロック）。複数の用件を含む依頼の分解。会話記録を見られない人間向けのハンドオフ（顧客 ID、根本原因、金額、推奨アクション）</td>
+</tr>
+<tr>
+<td>1.6</td>
+<td><strong>プロンプトチェーン（固定順次）と動的適応分解の使い分け</strong>。ファイル単位 + 横断パス。レガシーコードへのテスト追加は、構造把握 → 優先順位付き計画 → 適応</td>
+</tr>
+<tr>
+<td>1.7</td>
+<td><code>--resume &lt;session-name&gt;</code>（名前付き）。古いツール結果で再開するより、構造化要約で新規開始する方が確実。再開時に変更ファイルを伝える</td>
+</tr>
+<tr>
+<td>2.1</td>
+<td>システムプロンプトのキーワードがツール記述を上書きする問題。名前変更による重複解消（<code>analyze_content</code> → <code>extract_web_results</code>）</td>
+</tr>
+<tr>
+<td>2.2</td>
+<td><strong><code>errorCategory</code>（transient / validation / permission）+ <code>isRetryable</code></strong>。ビジネスエラーは <code>retriable:false</code> + 顧客向け説明。<strong>アクセス失敗と「正当な空結果」の区別</strong>。一般的な &quot;Operation failed&quot; はアンチパターン</td>
+</tr>
+<tr>
+<td>2.3</td>
+<td><strong><code>tool_choice</code> の 3 種</strong>（<code>auto</code> / <code>any</code> / 特定ツール強制）。範囲を絞った横断ツール（synthesis に <code>verify_fact</code>）。<code>fetch_url</code> を検証付き <code>load_document</code> に置換</td>
+</tr>
+<tr>
+<td>2.4</td>
+<td>プロジェクト <code>.mcp.json</code> とユーザー <code>~/.claude.json</code>（同時に利用可）。resources は<strong>コンテンツカタログ</strong>として探索的なツール呼び出しを減らす。MCP ツールの記述を充実させ、組み込みの Grep が選ばれないようにする。標準連携は既存のコミュニティ MCP を優先</td>
+</tr>
+<tr>
+<td>2.5</td>
+<td>Edit は一意でないとき失敗する → Read + Write にフォールバック。Grep で入口を探し、Read で import を辿る段階的な理解。ラッパーモジュール越しの追跡</td>
+</tr>
+<tr>
+<td>3.1</td>
+<td><strong><code>@import</code></strong>（全く出てこない）。<code>~/.claude/CLAUDE.md</code> はチームに共有されない（新メンバーに指示が届かない診断）。<code>.claude/CLAUDE.md</code> も project 層。<code>/memory</code> で読み込み状況を確認</td>
+</tr>
+<tr>
+<td>3.2</td>
+<td><code>~/.claude/commands/</code>（個人）と <code>.claude/commands/</code>（共有）の対比。<code>context: fork</code> の目的（冗長な出力を本会話から隔離）。個人用スキルは別名で作る</td>
+</tr>
+<tr>
+<td>3.4</td>
+<td>調査は plan mode、実装は直接実行の併用。判断軸は「複雑さ・アーキテクチャ判断」（承認の要望ではない）</td>
+</tr>
+<tr>
+<td>3.5</td>
+<td><strong>3 項目が丸ごと欠落</strong>：インタビューパターン、テスト駆動の反復、入出力の具体例 2〜3 個。相互作用する問題は 1 通にまとめ、独立した問題は順次。この節は練習問題ゼロ</td>
+</tr>
+<tr>
+<td>3.6</td>
+<td>同じセッションで生成したコードを同じセッションでレビューすると効果が低い（独立インスタンス）。再レビュー時に前回の指摘を渡して新規・未解決のみ報告させる。既存テストを渡して重複を避ける。CI のコンテキストは CLAUDE.md で渡す</td>
+</tr>
+<tr>
+<td>4.1</td>
+<td>公式の焦点は<strong>コードレビューの偽陽性削減</strong>。「慎重に」「高確信のみ」は効かない。偽陽性の多いカテゴリを一時停止して信頼を回復する。重大度ごとにコード例付きの基準を置く</td>
+</tr>
+<tr>
+<td>4.2</td>
+<td>例は 2〜4 個。「なぜそちらを選んだか」の推論を示す。許容パターンと本物の問題の対比。新しいパターンへの汎化</td>
+</tr>
+<tr>
+<td>4.3</td>
+<td><code>any</code> の使いどころ（文書タイプ不明で複数スキーマ）。strict は構文エラーを防ぐが<strong>意味エラー</strong>（合計が合わない）は防げない。<code>&quot;unclear&quot;</code> の enum 値。正規化ルールをプロンプトに併記</td>
+</tr>
+<tr>
+<td>4.4</td>
+<td>リトライ時は<strong>元の文書 + 失敗した抽出 + 具体的エラー</strong>を渡す。<code>calculated_total</code> と <code>stated_total</code> の自己検証、<code>conflict_detected</code>。<code>detected_pattern</code></td>
+</tr>
+<tr>
+<td>4.5</td>
+<td><strong>ブロッキングな pre-merge チェックは Batches 不可、夜間レポートは可</strong>。「24 時間以内に完了」ではなく<strong>レイテンシ SLA の保証なし</strong>。SLA の逆算。失敗分だけを <code>custom_id</code> で再投入。大量投入前にサンプルでプロンプトを磨く</td>
+</tr>
+<tr>
+<td>5.1</td>
+<td>数値・日付が要約でぼける。<strong>case facts ブロック</strong>。冗長なツール出力のトリミング（40 項目 → 5 項目）。重要な要約を入力の先頭に置き、見出しで区切る（位置効果）</td>
+</tr>
+<tr>
+<td>5.2</td>
+<td><strong>明示的な人間の要求は調査前に即時エスカレーション</strong>。不満はまず受け止めて解決を申し出、再度希望されたらエスカレーション。<strong>ポリシーの空白・沈黙</strong>。複数の顧客がヒットしたら<strong>追加識別子を尋ねる</strong></td>
+</tr>
+<tr>
+<td>5.3</td>
+<td>サブエージェントはまず<strong>ローカルで回復</strong>し、解決できないものだけ部分結果と試行内容つきで伝播。一般的なステータスは情報を隠す。統合結果にカバレッジ注記</td>
+</tr>
+<tr>
+<td>5.4</td>
+<td><strong>クラッシュ復旧のマニフェスト</strong>。劣化の兆候（「典型的なパターン」を語り出す）。フェーズ間で要約を作ってから次のサブエージェントへ</td>
+</tr>
+<tr>
+<td>5.5</td>
+<td>本資料は「承認ゲートの置き場所」が中心だが、公式の核心は別。<strong>全体精度 97% が文書タイプ・フィールド別の弱さを隠す</strong>。高信頼の抽出も<strong>層化ランダムサンプリング</strong>で検査。自動化の前に文書タイプ・フィールド別に精度を確認</td>
+</tr>
+<tr>
+<td>5.6</td>
+<td>要約で出典の対応が失われる → 構造化された主張‑出典マッピング。<strong>公開日・収集日</strong>を持たせ、時間差を矛盾と誤認しない。コンテンツ種別ごとの描き分け。確立した知見と争いのある知見を節で分ける</td>
+</tr>
+</tbody></table></div>
+<h2 id="h2">4. 練習問題の品質</h2>
+<ul>
+<li><strong>正解の偏り</strong>：単一選択 35 問のうち 28 問（80%）の正解が B。複数選択も A/B・A/C ばかり。</li>
+<li><strong>重複</strong>：03 の 19 問のうち、少なくとも 13 問が study 側の自測と同一テーマ・ほぼ同一の選択肢（例：Q6 と D2-S2、Q9 と D2-S6、Q16 と D4-S5、Q17 と D5-S1）。「計 49 問」の実質は 35 問前後。</li>
+<li><strong>難易度が公式より低い</strong>：誤答に「鍵をシステムプロンプトに書く」「ファインチューニング」など明らかに不合理なものが多い。公式は、4 つとも妥当そうで「最初の一手」「最も可能性の高い原因」で絞らせる形式。「19 問中 15 問以上で基礎は十分」という判定は甘くなりがち。公式サンプル 12 問（§9）を較正に使うべき。</li>
+<li><strong>未出題</strong>：1.6 のプロンプトチェーン、<code>tool_choice</code>、<code>errorCategory</code>、<code>@import</code>、インタビューパターン、層化サンプリング、クラッシュ復旧マニフェスト、時間データ、バッチの SLA 計算など。</li>
+<li><strong>誤植</strong>：<code>03:23</code> の <code>whenever</code>（英語混入と二重スペース）、<code>02:20</code> の <code> sentiment</code>。</li>
+</ul>
+<h2 id="h2">5. 推奨した修正</h2>
+<ol>
+<li>README の未確認事項（日本語、Partner Network、135 分、open-book）を注記し、当日チェックリストに ID・氏名一致などを追加する。</li>
+<li>第 2 節の 1〜4（PostToolUse、マルチパス、Q18 の B、Q10/§3.1 の矛盾）を直す。</li>
+<li>第 3 節の欠落を D1〜D5 に追補する。優先は 1.4・1.6・2.2・2.3・3.5・4.5・5.5。</li>
+<li>追補分の問題を新規作成し、正解位置を散らし、重複問題を差し替える。</li>
+</ol>
+<hr>
+<h2 id="h2">6. 対応結果（2026-12-21 実施）</h2>
+<p>推奨 1〜4 をすべて実施した。検証は、答案の文字と選択肢の対応、正解分布、旧記述の残存を機械的に確認した。</p>
+<h3 id="p">推奨 1：README の未確認事項（<code>README.md</code>、<code>progress.md</code>）</h3>
+<ul>
+<li>次の項目に「⚠️ 未核実」を付けるか、取り消し線にした。135 分、日本語受験、open-book、Partner Network 必須、$99→$125 の経緯、CCAR-P と改版情報。</li>
+<li>「Partner Network が唯一の障害」という断定を削除した。代わりに、Partner Academy で Register を試して前提条件を確認する手順にした。</li>
+<li>領域別 60% の基準は、自設の基準であって合格条件ではないと明記した。</li>
+<li>Guide から次の内容を追加した。<ul>
+<li>有効期限が切れたら、全額を払って全試験を再受験する。</li>
+<li>再受験は毎回有料。</li>
+<li>異議申し立ては 14 日以内。</li>
+<li>氏名は ID と完全一致が必要で、修正は 1 回きり。</li>
+<li>アクセシビリティ対応は Pearson の承認後に予約する。</li>
+<li>NDA に同意しないと返金なしで終了する。</li>
+<li>迟到・欠席は費用没収。</li>
+</ul>
+</li>
+<li>Out-of-Scope を公式 Appendix の全項目に拡充した。</li>
+<li>公式サンプル 12 問を優先教材にし、<code>progress.md</code> に記録表を追加した。</li>
+<li>配布ファイルの表に <code>review_report.md</code> を追加した。</li>
+</ul>
+<h3 id="h3">推奨 2：公式と食い違う記述（第 2 節の 1〜9）</h3>
+<div class="tbl"><table><thead><tr>
+<th>#</th>
+<th>修正内容</th>
+<th>反映先</th>
+</tr>
+</thead><tbody><tr>
+<td>1</td>
+<td>PostToolUse の主用途をデータ正規化に。Pre はリダイレクトも</td>
+<td>D1 §1.5、01</td>
+</tr>
+<tr>
+<td>2</td>
+<td>マルチパスを「ファイル別 + 統合パス」に差し替え。漏斗は「非公式の設計案」と明記。旧 S6 の漏斗選択肢は誤答扱いに</td>
+<td>D4 §4.6、01</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>/compact</code> で保持する案を改め、「case facts」ブロックに</td>
+<td>D5 §5.1、03 Q18</td>
+</tr>
+<tr>
+<td>4</td>
+<td>規約の置き場を「単一ディレクトリ専用→サブディレクトリ CLAUDE.md、種別で散在→rules の glob」に統一</td>
+<td>D3 §3.1・§3.3、01、03</td>
+</tr>
+<tr>
+<td>5</td>
+<td>「統合は永遠に誤り」を「最初の一手としては過大」に</td>
+<td>D1 §1.2、D2 §2.1、02</td>
+</tr>
+<tr>
+<td>6</td>
+<td>「Task」が allowedTools に必要である点を追記</td>
+<td>D1 §1.3、01</td>
+</tr>
+<tr>
+<td>7</td>
+<td>五ステップ法に「保証が要件のときだけ決定論に絞る」を追加。判断品質の問題は明示基準 + few-shot / ツール記述の拡充が最初の一手</td>
+<td>02、D1 §1.4</td>
+</tr>
+<tr>
+<td>8</td>
+<td>「2%」を公式サンプルの話と誤認しないように修正</td>
+<td>01</td>
+</tr>
+<tr>
+<td>9</td>
+<td>13 パターンを「社区整理で非公式」と明記。パターン 3・5・7 に但し書き。補足を 2 点追加</td>
+<td>02</td>
+</tr>
+</tbody></table></div>
+<p>あわせて、02 の「45 問以上で安全」を削除した。試験の時間配分は 90 分 + 復習 25〜30 分に直した。</p>
+<h3 id="h3">推奨 3：欠落の追補</h3>
+<p>D1〜D5 の各節に「📌 官方补充（Exam Guide v1.1）」を追加し、第 3 節の表の全項目を反映した。D3 の §3.5（インタビュー、TDD、具体例、問題の相互作用）は、旧版で最も薄かったため拡充した。D5 の §5.5 は、公式の中心である層化サンプリングと、較正済み信頼度の扱いに差し替えた。</p>
+<h3 id="h3">推奨 4：問題の再編</h3>
+<ul>
+<li>分冊の自測：各 6 問 → 各 10 問（計 50 問）。追加の S7〜S10 は、未出題の項目を扱う。</li>
+<li>03 題庫：19 問 → 24 問に作り直し（D1:5, D2:4, D3:5, D4:5, D5:5）。study と重複する題材は差し替えた。難易度は公式サンプル寄りに引き上げた。誤植（<code>whenever</code>、<code>sentiment</code>）は修正した。</li>
+<li>正解の分散：<ul>
+<li>単一選択（study 37 問）: A 10 / B 9 / C 10 / D 8。</li>
+<li>単一選択（03: 18 問）: A 5 / B 4 / C 5 / D 4。</li>
+<li>旧版は B が 80%。</li>
+<li>多選は A、B の組み合わせを避け、B、C / C、D / A、D などに分散した。</li>
+</ul>
+</li>
+<li>練習量は計 74 問（旧 49 問）。評価基準は、24 問中 19 以上 / 15–18 / 15 未満に改めた。</li>
+</ul>
+<h3 id="h3">残課題と注意</h3>
+<ul>
+<li><strong>公式認証ページが未確認</strong>：HTTP 403 で読めなかった。日本語受験、Partner Network、価格の経緯は、第 0 週に公式ページで確認すること。</li>
+<li><strong>03 と study の近い題材</strong>：03 の Q10（散在するテストの rules glob）と Q20（case facts）は、D3-S7、D5-S7 と主題が近い。切り口は変えたが、重複とみなす場合は差し替える。</li>
+<li><strong>分冊を AI が改訂</strong>：D1〜D5 と 01・02・03 は、公式 Guide と照合しながら AI が改訂した。分冊の追補は公式の要点に沿っているが、各ファイルを人が通読して確認してほしい。</li>
+<li><strong>自作問題の正解は公式のものではない</strong>：本番の出題とは限らない。最終的な較正は、公式 §9 の 12 問で行うこと。</li>
+</ul>
+
+</main>
+</div>
+<script>
+(function(){var r=document.documentElement,b=document.getElementById('t');
+try{var s=localStorage.getItem('ccar-theme');if(s)r.setAttribute('data-theme',s)}catch(e){}
+b.addEventListener('click',function(){var d=r.getAttribute('data-theme');
+var cur=d||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
+var n=cur==='dark'?'light':'dark';r.setAttribute('data-theme',n);
+try{localStorage.setItem('ccar-theme',n)}catch(e){}})})();
+</script>
+</body>
+</html>

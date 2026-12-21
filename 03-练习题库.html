@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>03 · 练习题库（第一轮自测）</title>
+<style>
+:root{--bg:#fff;--fg:#1f2328;--muted:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--accent:#0969da;--quote:#eaf2fb;--code:#eff1f3}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1117;--fg:#e6edf3;--muted:#9198a1;--line:#3d444d;--soft:#151b23;--accent:#4493f8;--quote:#14233a;--code:#262c36}}
+:root[data-theme="dark"]{--bg:#0d1117;--fg:#e6edf3;--muted:#9198a1;--line:#3d444d;--soft:#151b23;--accent:#4493f8;--quote:#14233a;--code:#262c36}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.75 -apple-system,BlinkMacSystemFont,"Hiragino Sans","PingFang SC","Noto Sans CJK SC","Segoe UI",sans-serif}
+.wrap{max-width:60rem;margin:0 auto;padding:1.5rem 16px 4rem}
+.nav{display:flex;flex-wrap:wrap;gap:.4rem .9rem;align-items:center;padding:.6rem 0 1rem;border-bottom:1px solid var(--line);margin-bottom:1.5rem;font-size:.9rem}
+.nav a{color:var(--accent);text-decoration:none}.nav a:hover{text-decoration:underline}
+.nav .cur{font-weight:700;color:var(--fg)}
+.nav button{margin-left:auto;background:var(--soft);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:.25rem .7rem;cursor:pointer;font:inherit}
+h1,h2,h3,h4{line-height:1.35;margin:2rem 0 .8rem;scroll-margin-top:1rem}
+h1{font-size:1.9rem;border-bottom:1px solid var(--line);padding-bottom:.4rem;margin-top:.5rem}
+h2{font-size:1.45rem;border-bottom:1px solid var(--line);padding-bottom:.3rem}
+h3{font-size:1.2rem}h4{font-size:1.05rem}
+a{color:var(--accent)}
+p,ul,ol,blockquote,table,pre,details{margin:0 0 1rem}
+li{margin:.2rem 0}
+blockquote{margin-left:0;padding:.6rem 1rem;background:var(--quote);border-left:4px solid var(--accent);border-radius:0 6px 6px 0;color:var(--fg)}
+blockquote p:last-child{margin-bottom:0}
+code{background:var(--code);padding:.15em .4em;border-radius:5px;font:.88em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+pre{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:1rem;overflow-x:auto;line-height:1.5}
+pre code{background:none;padding:0;font-size:.85rem}
+.tbl{overflow-x:auto;margin:0 0 1rem}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--line);padding:.45rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--soft)}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--soft) 55%,transparent)}
+hr{border:0;border-top:1px solid var(--line);margin:2rem 0}
+details{border:1px solid var(--line);border-radius:8px;padding:.5rem 1rem;background:var(--soft)}
+summary{cursor:pointer;font-weight:600;color:var(--accent)}
+details[open] summary{margin-bottom:.5rem}
+input[type=checkbox]{margin-right:.4rem}
+li:has(>input[type=checkbox]){list-style:none;margin-left:-1.2rem}
+@media (max-width:600px){body{font-size:15px}h1{font-size:1.5rem}h2{font-size:1.25rem}}
+@media print{.nav button{display:none}details{border:0;background:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="nav"><a href="README.html">README</a><a href="01-核心考点详解.html">01 核心考点</a><a href="02-场景与答题技巧.html">02 场景与技巧</a><span class="cur">03 练习题库</span><a href="progress.html">进度</a><a href="review_report.html">审查报告</a><a href="study/D1-智能体架构与编排-详解.html">D1</a><a href="study/D2-工具设计与MCP集成-详解.html">D2</a><a href="study/D3-ClaudeCode配置与工作流-详解.html">D3</a><a href="study/D4-提示工程与结构化输出-详解.html">D4</a><a href="study/D5-上下文管理与可靠性-详解.html">D5</a><button id="t" type="button" aria-label="切换主题">◐ 主题</button></nav>
+<main>
+<h1 id="h1">03 · 练习题库（第一轮自测）</h1>
+<blockquote>
+<p>24 道<strong>原创</strong>风格练习题，按考试形式编写（场景题干 + 单选/多选），非真题。每题标注对应的官方任务陈述编号。
+题目与 <code>study/</code> 各分册自测题（D1–D5 各 10 题，共 50 题）<strong>主题互不重复</strong>，合计 <strong>74 题</strong>。建议节奏：学完某分册 → 做该分册自测 → 回到本文件对应领域做一次&quot;换场景&quot;的检验。
+用法：做完对答案，把错题记进 <code>progress.md</code> 的错题本。随时可以对我说「再来 N 道 D1 题」「来一套模拟考」。</p>
+</blockquote>
+<p><strong>评分参考</strong>：24 题中 ≥ 19 对 → 基础扎实，进入模考阶段；15–18 → 回读对应领域章节后重测；&lt; 15 → 回到按周计划系统过一遍。</p>
+<blockquote>
+<p>⚠️ <strong>本题库达标 ≠ 本番合格。</strong> 本题库是自制的，难度和风格只是近似官方。<strong>请最优先做官方 Exam Guide §9 的 12 道样题</strong>（PDF 中有完整题干、答案与解析），用它校准你对&quot;最有效的第一步 / 最可能原因 / 选两项&quot;的判断；本文件和 <code>study/</code> 自测用来补足官方样题没覆盖的任务陈述。</p>
+<p>题型提示：官方题的四个选项通常都&quot;看起来合理&quot;。本题库已尽量按此编写——每个错误选项都有一个&quot;在别的情境下可能成立&quot;的理由，解析里会写明为什么这里不选。</p>
+</blockquote>
+<hr>
+<h2 id="p">D1 · Agentic Architecture &amp; Orchestration（5 题）</h2>
+<h3 id="h3">Q1（多选：Select TWO）（1.4 / 1.5）</h3>
+<p>一个平台团队用 Claude Agent SDK 构建部署智能体，可执行 shell 命令。公司政策规定：除非请求携带已审批的变更单，智能体<strong>绝不</strong>得对生产环境执行 <code>terraform apply</code>。系统提示词中已写明该规则，但测试中仍有 2% 的运行违反了规则。哪两项改动能在<strong>代码层面强制</strong>该政策？</p>
+<ul>
+<li><strong>A.</strong> 在系统提示词末尾用大写字母重复该规则，让它成为模型最后读到的内容</li>
+<li><strong>B.</strong> 添加 PreToolUse hook：当 shell 调用指向生产环境且无已审批工单时拒绝执行，并把请求改道到人工审批流程</li>
+<li><strong>C.</strong> 在提示词中加入 few-shot 示例，展示智能体在执行变更前先索要审批工单</li>
+<li><strong>D.</strong> 用一个部署专用工具替换通用 shell 工具，该工具的代码在 apply 前校验工单状态</li>
+<li><strong>E.</strong> 当生产环境 apply 没有工单 ID 时，向值班频道发送告警，由值班人员事后回滚</li>
+</ul>
+
+<details><summary>答案与解析</summary>
+<p><strong>答案：B、D</strong></p>
+<p>&quot;绝不（never）&quot;级别、违反会有实际后果的规则，需要确定性控制（1.4：编程式强制 vs 基于提示的指导；提示词存在非零失败率）。B：PreToolUse hook 在命令执行前拦截，并可改道到升级流程（1.5）；D：窄工具在代码里校验工单。两个答案作用于两个不同的层，是多选题常见形态。
+A、C 都是提示层，只能提高遵守概率，不能保证（C 提高一致性但不是 enforce）；E 是事后补救，告警发出时生产环境已经被改动。</p>
+</details>
+
+<h3 id="h3">Q2（单选）（1.5）</h3>
+<p>一个智能体同时接入三个 MCP 服务器：计费系统返回 Unix 时间戳，CRM 返回 ISO 8601 日期字符串，工单系统用数字状态码（1/2/3）表示状态。日志显示智能体在跨系统比较日期、解释状态时偶尔出错。其中两个服务器是第三方提供的，团队无法修改。最有效的改进是什么？</p>
+<ul>
+<li><strong>A.</strong> 在系统提示词里列出各系统的格式与状态码含义，要求模型每次自行换算</li>
+<li><strong>B.</strong> 新增一个 <code>normalize_data</code> 工具，并在提示词里要求智能体每次查询后都调用它</li>
+<li><strong>C.</strong> 逐个修改各 MCP 服务器，让它们统一输出同一种格式</li>
+<li><strong>D.</strong> 添加 PostToolUse hook，在工具结果到达模型之前把时间戳、日期和状态码统一转换成同一种格式</li>
+</ul>
+
+<details><summary>答案与解析</summary>
+<p><strong>答案：D</strong>（1.5）</p>
+<p>PostToolUse hook 的典型用途之一，就是在模型处理之前对异构数据格式做确定性转换。
+A 依赖模型每次都换算正确，是概率性的；B 是否调用仍由模型决定，漏调时错误照旧；C 对第三方服务器根本做不到，即使能做，改动面也远大于一个 hook。</p>
+</details>
+
+<h3 id="h3">Q3（单选）（1.2）</h3>
+<p>研究系统的 coordinator 对每个查询都固定走&quot;搜索 → 文档分析 → 综合 → 报告&quot;全流程。像&quot;某公司成立于哪一年&quot;这类简单事实问题，也要跑完四个子智能体，延迟高、成本高。最合适的改进是什么？</p>
+<ul>
+<li><strong>A.</strong> 让 coordinator 先分析查询的复杂度与需求，再动态选择要派发哪些子智能体（简单事实只调搜索，大范围主题才走全流程）</li>
+<li><strong>B.</strong> 去掉 coordinator，让搜索子智能体直接回答所有问题</li>
+<li><strong>C.</strong> 在 coordinator 之前加一个基于关键词的路由器，按关键词预先决定走哪条固定流水线</li>
+<li><strong>D.</strong> 把四个子智能体的提示词合并，做成一个&quot;全能&quot;智能体一次完成</li>
+</ul>
+
+<details><summary>答案与解析</summary>
+<p><strong>答案：A</strong>（1.2）</p>
+<p>coordinator 的职责之一就是根据查询复杂度动态选择子智能体，而不是总走全流程。
+B 丢掉了复杂主题所需的分析与综合能力；C 是过度设计，且绕开模型本来就有的理解力（关键词路由器是典型的&quot;第一步就上基础设施&quot;）；D 合并掩盖了问题，并失去上下文隔离与并行的好处。</p>
+</details>
+
+<h3 id="h3">Q4（单选）（1.7）</h3>
+<p>你用 <code>--resume</code> 恢复了昨天命名的代码库分析会话。昨晚同事修改了 40 个已分析文件中的 3 个（函数签名有变化）。恢复后智能体仍按旧签名回答，说&quot;之前读过，没问题&quot;。最有效的做法是什么？</p>
+<ul>
+<li><strong>A.</strong> 放弃旧会话，开一个全新会话，不带任何已有信息，从头分析</li>
+<li><strong>B.</strong> 用 <code>fork_session</code> 分叉一个分支，分支会自动获得文件的最新状态</li>
+<li><strong>C.</strong> 继续恢复该会话，并明确告诉它哪 3 个文件发生了什么变化，让它只针对这些文件重新分析</li>
+<li><strong>D.</strong> 继续恢复该会话，让它重新读取并验证它之前读过的全部 40 个文件</li>
+</ul>
+
+<details><summary>答案与解析</summary>
+<p><strong>答案：C</strong>（1.7）</p>
+<p>恢复会话时，应把具体变更告知智能体，做针对性的重新分析，而不是全量重新探索。若大部分旧的工具结果都已过时，则更可靠的做法是：开新会话并注入结构化摘要。
+A 丢掉了仍然有效的 37 个文件的分析；B：fork 是从同一个共享基线分叉出探索分支，不会自动刷新过时内容；D 全量重做，成本过高，也没有利用&quot;只有 3 个文件变化&quot;这一信息。</p>
+</details>
+
+<h3 id="h3">Q5（单选）（1.3）</h3>
+<p>多智能体研究系统中，搜索子智能体与文档分析子智能体都返回散文式摘要，coordinator 把摘要原样转交综合子智能体。最终报告里的论点大多没有出处，核对时也无法追溯到原始来源。最有效的第一步是什么？</p>
+<ul>
+<li><strong>A.</strong> 换更大上下文窗口的模型来做综合</li>
+<li><strong>B.</strong> 要求上游子智能体返回结构化数据，把内容与元数据（来源 URL、文档名、页码）分开，并把完整结果直接放进综合子智能体的提示词</li>
+<li><strong>C.</strong> 让综合子智能体对每个论点重新搜索一遍来源</li>
+<li><strong>D.</strong> 在综合子智能体的系统提示里加一句&quot;务必保留所有出处&quot;</li>
+</ul>
+
+<details><summary>答案与解析</summary>
+<p><strong>答案：B</strong>（1.3；另见 5.6）</p>
+<p>子智能体不会自动继承上下文；出处信息要靠结构化格式和显式传递保留。
+A 不解决出处在传递中丢失的问题；C 重复劳动，而且重搜得到的未必是原来的来源；D 是提示词强调，出处在上一步已经丢了，综合阶段无从保留。</p>
+</details>
+
+<hr>
+<h2 id="p-p">D2 · Tool Design &amp; MCP Integration（4 题）</h2>
+<h3 id="h3">Q6（单选）（2.1）</h3>
+<p>智能体有 <code>search_tickets</code>（查历史工单）和 <code>search_kb</code>（查知识库）两个工具，描述都已写清用途与边界。但日志显示，用户提问里只要出现&quot;问题&quot;一词，智能体就去调用 <code>search_tickets</code>，即使用户问的是&quot;怎么配置 SSO&quot;。系统提示中有一条：&quot;当用户提到&#39;问题&#39;时，先在工单中搜索&quot;。最可能的原因是什么？</p>
+<ul>
+<li><strong>A.</strong> 两个工具的描述太长，模型没读完</li>
+<li><strong>B.</strong> 模型规模不够，应换更强的模型</li>
+<li><strong>C.</strong> 系统提示中对关键词敏感的指令，与工具描述形成了意料之外的关联，压过了描述</li>
+<li><strong>D.</strong> 应该给每次调用都强制指定 <code>tool_choice</code></li>
+</ul>
+
+<details><summary>答案与解析</summary>
+<p><strong>答案：C</strong>（2.1）</p>
+<p>系统提示的措辞会影响工具选择：关键词敏感的指令可能覆盖写得很好的工具描述。修复方法是审查并改写系统提示。
+A 与现象不符（描述已写清且问题与&quot;问题&quot;一词强相关）；B 是更大模型的惯性答案；D 强制某工具会让所有问题都走同一个工具，更糟。</p>
+</details>
+
+<h3 id="h3">Q7（单选）（2.2）</h3>
+<p><code>process_refund</code> 工具在订单已超过 30 天退款期时失败。目前它返回一句泛泛的 &quot;Operation failed&quot;，智能体把它当作临时故障，连续重试三次后告诉客户&quot;系统出错了&quot;。最有效的修复是什么？</p>
+<ul>
+<li><strong>A.</strong> 返回 <code>isError: true</code> 的结构化错误：类别为业务规则违反、<code>isRetryable: false</code>，并附上面向客户的简明解释（&quot;已超过 30 天退款期&quot;）</li>
+<li><strong>B.</strong> 在工具内部加指数退避重试，三次失败后再返回错误</li>
+<li><strong>C.</strong> 把错误信息缩短、统一成 &quot;Failed&quot;，避免模型过度解读</li>
+<li><strong>D.</strong> 以成功状态返回，正文写&quot;退款未执行&quot;，让流程继续</li>
+</ul>
+
+<details><summary>答案与解析</summary>
+<p><strong>答案：A</strong>（2.2）</p>
+<p>要区分临时性、校验、业务规则、权限等错误类别，并用 <code>isRetryable</code> 明确告诉智能体能否重试；业务错误还应附带客户可理解的说明。
+B 对业务规则违反重试没有意义；C 恰好加剧了&quot;不知道该怎么恢复&quot;；D 把失败伪装成成功，下游无法正确处理。</p>
+</details>
+
+<h3 id="h3">Q8（单选）（2.3）</h3>
+<p>文档处理流水线要求：<strong>每份文档都必须先运行 <code>extract_metadata</code></strong>，之后才可使用 <code>enrich_entities</code>、<code>lookup_vendor</code> 等增强工具。目前模型偶尔跳过元数据，直接调用增强工具。要保证顺序，最可靠的做法是什么？</p>
+<ul>
+<li><strong>A.</strong> 设置 <code>tool_choice: &quot;any&quot;</code>，保证每次都调用某个工具</li>
+<li><strong>B.</strong> 在系统提示词里写明&quot;务必先调用 <code>extract_metadata</code>&quot;</li>
+<li><strong>C.</strong> 在增强工具的描述里加一句&quot;需要在元数据之后使用&quot;</li>
+<li><strong>D.</strong> 第一轮请求用强制工具选择（<code>{&quot;type&quot;: &quot;tool&quot;, &quot;name&quot;: &quot;extract_metadata&quot;}</code>），后续轮次再放开其他工具</li>
+</ul>
+
+<details><summary>答案与解析</summary>
+<p><strong>答案：D</strong>（2.3）</p>
+<p>强制指定工具能保证第一步一定是它，之后在后续轮次处理其余步骤。
+A 只保证&quot;会调用某个工具&quot;，不保证是哪个；B、C 都是概率性的指导，存在非零失败率。</p>
+</details>
+
+<h3 id="h3">Q9（多选：Select TWO）（2.5）</h3>
+<p>你让智能体做两件事：（1）找出 <code>formatCurrency</code> 的所有调用点——该函数还通过 <code>utils/index.ts</code> 的 <code>export { formatCurrency as fmt }</code> 等包装模块被重新导出；（2）修改某配置文件里的一个字符串，该字符串在文件中出现了三次，<code>Edit</code> 工具因文本不唯一而失败。哪两项做法合理？</p>
+<ul>
+<li><strong>A.</strong> 先识别该函数被导出的所有名称（含别名），再对每个名称分别用 Grep 搜索</li>
+<li><strong>B.</strong> 一开始就用 Read 把所有 <code>.ts</code> 文件读进上下文再分析</li>
+<li><strong>C.</strong> 只对 <code>formatCurrency</code> 这一个名称做 Grep，因为别名一定会被覆盖</li>
+<li><strong>D.</strong> 当 Edit 找不到唯一锚点时，用 Read 读取整个文件，改好后用 Write 写回</li>
+</ul>
+
+<details><summary>答案与解析</summary>
+<p><strong>答案：A、D</strong>（2.5）</p>
+<p>A：跨包装模块追踪函数使用，要先找出所有导出名，再逐个搜索；D：Edit 因文本不唯一失败时，可以用 Read + Write 作为可靠的后备方案。
+B 会撑爆上下文，应从 Grep 入口出发、按需 Read；C 会漏掉通过别名（如 <code>fmt</code>）调用的位置。</p>
+</details>
+
+<hr>
+<h2 id="p">D3 · Claude Code Configuration &amp; Workflows（5 题）</h2>
+<h3 id="h3">Q10（单选）（3.3）</h3>
+<p>前端项目里，测试文件 <code>*.test.tsx</code> 与被测组件放在一起，散落在几十个目录中；团队希望无论文件在哪个目录，Claude 生成或修改测试时都遵循同一套约定（如使用 Testing Library、不使用快照），并且只在编辑测试文件时才加载这些约定。哪种方案最可维护？</p>
+<ul>
+<li><strong>A.</strong> 在每个含测试文件的目录里各放一个 CLAUDE.md，写入测试约定</li>
+<li><strong>B.</strong> 在 <code>.claude/rules/</code> 下建规则文件，用 YAML frontmatter 的 <code>paths</code> 写 <code>**/*.test.tsx</code> 这类 glob</li>
+<li><strong>C.</strong> 建一个&quot;写测试&quot;的 skill，让开发者每次写测试前手动调用</li>
+<li><strong>D.</strong> 把测试约定写进根 CLAUDE.md，并在标题里注明&quot;仅适用于测试文件&quot;</li>
+</ul>
+
+<details><summary>答案与解析</summary>
+<p><strong>答案：B</strong>（3.3）</p>
+<p>glob 路径作用域规则可以让约定按文件类型自动加载，与文件所在目录无关。
+A：CLAUDE.md 与目录绑定，数十个目录意味着数十份副本，难以维护；C 依赖人手动调用，做不到&quot;自动&quot;；D 每次会话都加载，且&quot;仅适用于&quot;靠模型自行判断，没有保证。</p>
+</details>
+
+<h3 id="h3">Q11（单选）（3.1）</h3>
+<p>monorepo 里公共规范维护在 <code>docs/standards/</code> 下的多个文件（<code>api.md</code>、<code>web.md</code>、<code>security.md</code>、<code>testing.md</code>）。<code>packages/api</code> 只需要 <code>api.md</code> 和 <code>security.md</code>；<code>packages/web</code> 只需要 <code>web.md</code> 和 <code>testing.md</code>。希望规范只维护一份，且各包只加载自己相关的部分。最佳做法是什么？</p>
+<ul>
+<li><strong>A.</strong> 把相关规范的内容复制进各包的 CLAUDE.md</li>
+<li><strong>B.</strong> 在根 CLAUDE.md 里 import 全部规范文件，让所有包共享</li>
+<li><strong>C.</strong> 把四份规范都放进 <code>.claude/rules/</code>，不设置 <code>paths</code></li>
+<li><strong>D.</strong> 在各包的 CLAUDE.md 里用 <code>@import</code> 只引入与该包相关的规范文件</li>
+</ul>
+
+<details><summary>答案与解析</summary>
+<p><strong>答案：D</strong>（3.1）</p>
+<p><code>@import</code> 让 CLAUDE.md 保持模块化：规范只维护一份，每个包按需引入。
+A 产生多份副本，容易不同步；B 会让每个包都加载无关规范；C 没有 <code>paths</code>，规则对所有任务都生效，无法做到&quot;只加载相关部分&quot;。</p>
+</details>
+
+<h3 id="h3">Q12（单选）（3.2）</h3>
+<p>团队做了一个 <code>codebase-audit</code> skill：会遍历整个仓库，产出几百行的发现清单，并把报告写到文件里。目前每次运行，冗长的中间输出都淤积在主会话里；团队还希望该 skill 执行期间只能读文件和写报告，避免误删文件。应该怎么配置？</p>
+<ul>
+<li><strong>A.</strong> 在 SKILL.md 的 frontmatter 里设置 <code>context: fork</code>，并用 <code>allowed-tools</code> 限制为读取与写入类工具</li>
+<li><strong>B.</strong> 把它改成放在 <code>~/.claude/commands/</code> 里的个人命令</li>
+<li><strong>C.</strong> 把审计流程写进 CLAUDE.md，让每次会话自动执行</li>
+<li><strong>D.</strong> 保持原样，在 skill 正文里加一句&quot;输出请尽量简短，不要执行删除操作&quot;</li>
+</ul>
+
+<details><summary>答案与解析</summary>
+<p><strong>答案：A</strong>（3.2）</p>
+<p><code>context: fork</code> 让 skill 在隔离的子智能体上下文中运行，冗长输出不污染主会话；<code>allowed-tools</code> 限制 skill 执行期间可用的工具。
+B 只改变了谁能用，没有解决输出淤积和权限问题；C 让它每次会话都加载，违背&quot;按需&quot;；D 是提示词层面的约束，不能保证。</p>
+</details>
+
+<h3 id="h3">Q13（多选：Select TWO）（3.5）</h3>
+<p>你让 Claude 把遗留系统导出的各种日期格式统一为 ISO 8601。用文字描述规则后，多次运行的结果不一致。随后又发现三个相互影响的缺陷：修好一个，另外两个的表现会变化。哪两项做法最有效？</p>
+<ul>
+<li><strong>A.</strong> 把规则用文字写得更长、更细</li>
+<li><strong>B.</strong> 把三个相互影响的缺陷分别放进三个独立会话，逐个修</li>
+<li><strong>C.</strong> 提供 2–3 个具体的输入/输出示例，说明期望的转换结果</li>
+<li><strong>D.</strong> 把三个相互影响的缺陷放在同一条详细消息里一起说明</li>
+</ul>
+
+<details><summary>答案与解析</summary>
+<p><strong>答案：C、D</strong>（3.5）</p>
+<p>当文字描述被不一致地理解时，具体的输入/输出示例是最有效的沟通方式；缺陷相互影响时，应在一条消息里说明全部，而互相独立的问题才适合逐个顺序处理。
+A 的文字描述已经证明会被不一致地理解，加长未必有用；B 把本应联动处理的问题拆开，每次修复都会破坏另外两处。</p>
+</details>
+
+<h3 id="h3">Q14（单选）（3.6）</h3>
+<p>CI 里用 Claude Code 为每个 PR 自动生成测试用例。审查发现：生成的测试有不少与已有测试重复，还有大量只测 getter/setter 的低价值用例。最有效的改进是什么？</p>
+<ul>
+<li><strong>A.</strong> 提高每次运行允许的最大轮数，让它有更多机会自行检查</li>
+<li><strong>B.</strong> 同一 PR 生成三次，只保留在至少两次中都出现的用例</li>
+<li><strong>C.</strong> 在上下文中提供已有测试文件，并在 CLAUDE.md 里写明测试标准、什么样的测试有价值，以及可用的 fixture</li>
+<li><strong>D.</strong> 生成后由开发者人工筛掉重复和低价值的用例</li>
+</ul>
+
+<details><summary>答案与解析</summary>
+<p><strong>答案：C</strong>（3.6）</p>
+<p>CI 中调用的 Claude Code 通过 CLAUDE.md 获取项目上下文；提供已有测试可避免重复场景，写清标准和 fixture 可减少低价值输出。
+A 与根因无关；B 是跨运行投票取共识，会丢掉真实但间歇出现的好用例；D 把系统该做的事推给了开发者。</p>
+</details>
+
+<hr>
+<h2 id="p-p-p-p">D4 · Prompt Engineering &amp; Structured Output（5 题）</h2>
+<h3 id="h3">Q15（单选）（4.2）</h3>
+<p>论文信息抽取系统中，有的论文使用行内引用，有的使用文末参考文献；方法论有时在独立章节，有时散见于正文。结果约 20% 的论文在&quot;方法论&quot;字段上返回 null，而人工核对发现这些信息其实存在。最有效的第一步是什么？</p>
+<ul>
+<li><strong>A.</strong> 加入针对不同文档结构的 few-shot 示例，展示这些结构下应如何正确抽取方法论</li>
+<li><strong>B.</strong> 把该字段改成必填且禁止返回 null</li>
+<li><strong>C.</strong> 失败时最多重试五次</li>
+<li><strong>D.</strong> 换成上下文窗口更大的模型</li>
+</ul>
+
+<details><summary>答案与解析</summary>
+<p><strong>答案：A</strong>（4.2）</p>
+<p>few-shot 示例展示在多样文档结构下的正确抽取，能有效解决&quot;本来有信息却抽成空&quot;的问题。
+B 会让模型在真的没有信息时编造，且并不会让它更会找；C 对&quot;没找对地方&quot;没有帮助；D 是更大模型/窗口的惯性答案。</p>
+</details>
+
+<h3 id="h3">Q16（单选）（4.4）</h3>
+<p>代码审查系统上线后，开发者经常忽略部分评论。团队想系统性地分析：哪些代码结构最容易触发被忽略的评论，以便后续优化提示词。哪种设计最合适？</p>
+<ul>
+<li><strong>A.</strong> 定期人工抽样阅读被忽略的评论，凭印象总结规律</li>
+<li><strong>B.</strong> 要求模型在每条评论里自报置信度</li>
+<li><strong>C.</strong> 把同一次审查跑三遍，只保留重复出现的评论</li>
+<li><strong>D.</strong> 在结构化的评论里加入 <code>detected_pattern</code> 字段，记录触发该评论的代码结构，便于对被忽略评论做聚合分析</li>
+</ul>
+
+<details><summary>答案与解析</summary>
+<p><strong>答案：D</strong>（4.4）</p>
+<p><code>detected_pattern</code> 让每条评论带上触发它的代码结构标签，可以系统地分析哪些模式的评论更常被忽略。
+A 有帮助但不系统、难以持续；B 自报置信度未经校准，并不能回答&quot;是哪类代码触发&quot;；C 是跨运行取共识，会丢掉间歇性的真实问题。</p>
+</details>
+
+<h3 id="h3">Q17（多选：Select TWO）（4.5）</h3>
+<p>团队用 Message Batches API 夜间处理 5,000 份合同，结果有 120 份失败（多数是超出上下文限制）。另外，提示词每改一次都要重新提交整批，成本很高。哪两项做法合理？</p>
+<ul>
+<li><strong>A.</strong> 把整批 5,000 份全部重新提交</li>
+<li><strong>B.</strong> 用 <code>custom_id</code> 找出失败的文档，只重新提交这些文档，并对超长文档先做分块</li>
+<li><strong>C.</strong> 在大批量提交前，先在一小批样本上打磨提示词，提高首轮成功率</li>
+<li><strong>D.</strong> 改回同步 API 处理全部文档，以便立刻看到失败</li>
+</ul>
+
+<details><summary>答案与解析</summary>
+<p><strong>答案：B、C</strong>（4.5）</p>
+<p>按 <code>custom_id</code> 只重提失败项并做适当修改（如分块）；先用样本迭代提示词，避免大批量反复重提。
+A 白白重复处理成功的 4,880 份；D 放弃了批处理 50% 的成本优势，而夜间任务本来就能容忍延迟。</p>
+</details>
+
+<h3 id="h3">Q18（单选）（4.6 / 5.5）</h3>
+<p>合同信息抽取的人工复核资源有限，只能检查约 15% 的字段。团队希望把复核精力集中在最可能出错的字段上。哪种做法最合理？</p>
+<ul>
+<li><strong>A.</strong> 按文档顺序，从前往后复核，直到名额用完</li>
+<li><strong>B.</strong> 让模型在验证环节为每个字段输出自评置信度，再用带标注的验证集校准阈值，把低置信度、来源含糊或相互矛盾的字段送人工复核</li>
+<li><strong>C.</strong> 让模型输出自评置信度，直接设定&quot;低于 0.9 就人工复核&quot;</li>
+<li><strong>D.</strong> 按文档页数长短分配复核名额，越长的文档复核越多</li>
+</ul>
+
+<details><summary>答案与解析</summary>
+<p><strong>答案：B</strong>（4.6、5.5）</p>
+<p>字段级置信度需要用带标注的验证集校准后，才能作为路由依据；并优先复核含糊或矛盾的来源。
+A 与出错概率无关；C 直接使用未校准的自评置信度，阈值缺少依据；D 的相关性很弱。</p>
+</details>
+
+<h3 id="h3">Q19（单选）（4.1）</h3>
+<p>自动代码审查对同一类 SQL 注入问题，有时标为&quot;严重&quot;，有时标为&quot;中等&quot;，严重度分级不稳定，开发者对分级失去信任。最有效的做法是什么？</p>
+<ul>
+<li><strong>A.</strong> 在提示里加一句&quot;请保守，只报告高严重度问题&quot;</li>
+<li><strong>B.</strong> 让模型额外输出置信度，只展示高置信度的评论</li>
+<li><strong>C.</strong> 为每个严重度级别写出明确的判定标准，并给出具体的代码示例</li>
+<li><strong>D.</strong> 用正则表达式对关键词做后处理，强制改写严重度</li>
+</ul>
+
+<details><summary>答案与解析</summary>
+<p><strong>答案：C</strong>（4.1）</p>
+<p>分级一致性来自明确的严重度标准加上每个级别的具体代码示例。
+A 的&quot;保守&quot;属于笼统的指令，无法提高精度；B 依赖置信度过滤，而不是用类别化标准界定；D 脆弱，且与代码上下文无关。</p>
+</details>
+
+<hr>
+<h2 id="p">D5 · Context Management &amp; Reliability（5 题）</h2>
+<h3 id="h3">Q20（多选：Select TWO）（5.1）</h3>
+<p>60 轮的长会话中，客户在第 3 轮给出了账号 ID。会话历史被渐进式压缩后，退款金额 $247.50 变成了&quot;一笔退款&quot;，账号 ID 也被问了第二次；同时每次订单查询都会返回 40 多个字段，其中只有 5 个与退货相关，大量堆积在上下文中。哪两项能缓解？</p>
+<ul>
+<li><strong>A.</strong> 维护一个持久的&quot;case facts&quot;块（金额、日期、订单号、状态），放在被压缩的历史之外，并包含在每一轮提示中</li>
+<li><strong>B.</strong> 更频繁地对会话做压缩，并要求摘要&quot;尽量保留重要细节&quot;</li>
+<li><strong>C.</strong> 在工具结果累积到上下文之前，先裁剪成只含退货相关字段的精简结果</li>
+<li><strong>D.</strong> 在系统提示里加一句&quot;请务必记住所有账号和金额&quot;</li>
+</ul>
+
+<details><summary>答案与解析</summary>
+<p><strong>答案：A、C</strong>（5.1）</p>
+<p>A：把交易性事实放到持久的块里，不受渐进式摘要影响；C：裁剪冗长的工具输出，避免不相关内容挤占上下文。
+B 恰好是问题的来源——渐进式摘要会把数值、日期等具体事实压成笼统表述；D 是提示词强调，对抗不了摘要造成的信息丢失。</p>
+</details>
+
+<h3 id="h3">Q21（单选）（5.2）</h3>
+<p>客户说&quot;我要退这款耳机&quot;，并提供姓名&quot;Maria Garcia&quot;。<code>get_customer</code> 返回三个同名客户。智能体选了最近一次有活动记录的那个，结果给错了账户退款。应该怎么处理？</p>
+<ul>
+<li><strong>A.</strong> 继续按&quot;最近活跃&quot;选择，并在系统提示里补充这个规则</li>
+<li><strong>B.</strong> 向客户索要额外的识别信息（如邮箱、电话或订单号），确认后再继续</li>
+<li><strong>C.</strong> 只要匹配到多个客户，就立即升级给人工</li>
+<li><strong>D.</strong> 对三个账户都查询订单，使用其中有耳机订单的那个</li>
+</ul>
+
+<details><summary>答案与解析</summary>
+<p><strong>答案：B</strong>（5.2）</p>
+<p>多个匹配时，应让客户提供更多识别信息，而不是靠启发式规则选一个。
+A、D 都是启发式猜测，会导致错账户操作；C 把本可以由智能体澄清的问题直接推给人工。</p>
+</details>
+
+<h3 id="h3">Q22（多选：Select TWO）（5.3）</h3>
+<p>研究系统中，查询财报数据库的子智能体因超时失败，coordinator 需要在信息不全的情况下继续。哪两项做法正确？</p>
+<ul>
+<li><strong>A.</strong> 子智能体重试后失败，只向 coordinator 返回一个泛泛的 &quot;source unavailable&quot;</li>
+<li><strong>B.</strong> 子智能体先对超时做本地恢复；仍失败时，把失败类型、尝试过的查询、已有的部分结果和可行的替代方案一并返回</li>
+<li><strong>C.</strong> coordinator 一收到失败就终止整个研究流程</li>
+<li><strong>D.</strong> 最终报告附带覆盖度注记，标明哪些结论证据充分、哪些主题因来源不可用而存在缺口</li>
+</ul>
+
+<details><summary>答案与解析</summary>
+<p><strong>答案：B、D</strong>（5.3）</p>
+<p>子智能体先本地恢复，只把无法解决的错误连同上下文传回；综合结果带上覆盖度注记，让读者知道缺口在哪里。
+A 的泛泛状态隐藏了让 coordinator 做恢复决策所需的信息；C 因单点失败终止全流程。</p>
+</details>
+
+<h3 id="h3">Q23（单选）（5.4）</h3>
+<p>智能体在一个大型单体代码库里探索了三个小时。后期它开始说&quot;这类系统通常有……典型模式&quot;，不再引用早先发现的具体类名，回答也前后不一致。最有效的做法是什么？</p>
+<ul>
+<li><strong>A.</strong> 换用上下文窗口更大的模型</li>
+<li><strong>B.</strong> 在提示里提醒它&quot;要具体，不要泛泛而谈&quot;</li>
+<li><strong>C.</strong> 让智能体把关键发现写进 scratchpad 文件，并在后续提问时引用；冗长的探索交给子智能体，必要时用 <code>/compact</code> 压缩</li>
+<li><strong>D.</strong> 每次提问前让它把整个代码库重新读一遍</li>
+</ul>
+
+<details><summary>答案与解析</summary>
+<p><strong>答案：C</strong>（5.4）</p>
+<p>长会话上下文退化的表现就是转向&quot;典型模式&quot;。对策：scratchpad 文件持久化关键发现、用子智能体隔离冗长探索、<code>/compact</code> 压缩。
+A 不能解决退化；B 只是提示强调；D 成本极高，且会把上下文进一步撑满。</p>
+</details>
+
+<h3 id="h3">Q24（单选）（5.6）</h3>
+<p>两份同样可信的报告给出某国 GDP 增速：一份是 2.1%（2023 年发布），一份是 3.0%（2026 年发布）。综合子智能体把它们标成&quot;矛盾&quot;，报告里出现了自相矛盾的结论。最有效的修复是什么？</p>
+<ul>
+<li><strong>A.</strong> 要求子智能体在结构化输出里附带发布或数据采集日期，使综合阶段能把时间差异识别出来，并带出处地标注</li>
+<li><strong>B.</strong> 只保留较新的数字，悄悄丢弃旧的</li>
+<li><strong>C.</strong> 取两个数字的平均值</li>
+<li><strong>D.</strong> 对每一个数据冲突都先交给人工裁决，再继续</li>
+</ul>
+
+<details><summary>答案与解析</summary>
+<p><strong>答案：A</strong>（5.6）</p>
+<p>要求带上日期，才能避免把时间差异误判为矛盾；真正的冲突则应带来源标注，而不是任意选一个。
+B 静默丢弃信息；C 制造了一个没有来源的数字；D 对本可由日期解释的差异也升级，把系统的活推给人。</p>
+</details>
+
+<hr>
+<h2 id="h2">答案速查与分布（做完再看）</h2>
+<div class="tbl"><table><thead><tr>
+<th>题</th>
+<th>答案</th>
+<th>题</th>
+<th>答案</th>
+<th>题</th>
+<th>答案</th>
+</tr>
+</thead><tbody><tr>
+<td>Q1</td>
+<td>B、D</td>
+<td>Q9</td>
+<td>A、D</td>
+<td>Q17</td>
+<td>B、C</td>
+</tr>
+<tr>
+<td>Q2</td>
+<td>D</td>
+<td>Q10</td>
+<td>B</td>
+<td>Q18</td>
+<td>B</td>
+</tr>
+<tr>
+<td>Q3</td>
+<td>A</td>
+<td>Q11</td>
+<td>D</td>
+<td>Q19</td>
+<td>C</td>
+</tr>
+<tr>
+<td>Q4</td>
+<td>C</td>
+<td>Q12</td>
+<td>A</td>
+<td>Q20</td>
+<td>A、C</td>
+</tr>
+<tr>
+<td>Q5</td>
+<td>B</td>
+<td>Q13</td>
+<td>C、D</td>
+<td>Q21</td>
+<td>B</td>
+</tr>
+<tr>
+<td>Q6</td>
+<td>C</td>
+<td>Q14</td>
+<td>C</td>
+<td>Q22</td>
+<td>B、D</td>
+</tr>
+<tr>
+<td>Q7</td>
+<td>A</td>
+<td>Q15</td>
+<td>A</td>
+<td>Q23</td>
+<td>C</td>
+</tr>
+<tr>
+<td>Q8</td>
+<td>D</td>
+<td>Q16</td>
+<td>D</td>
+<td>Q24</td>
+<td>A</td>
+</tr>
+</tbody></table></div>
+<p>单选 18 题：A×5、B×4、C×5、D×4；多选 6 题（Q1、Q9、Q13、Q17、Q20、Q22）。</p>
+<hr>
+<h2 id="h2">错题本使用法</h2>
+<p>每道错题在 <code>progress.md</code> 记录：题号 → 错选了什么 → 踩了 13 模式中的哪个 → 正确思路一句话。
+错题本比新题更有价值：考前只看错题本 + 模式表。</p>
+
+</main>
+</div>
+<script>
+(function(){var r=document.documentElement,b=document.getElementById('t');
+try{var s=localStorage.getItem('ccar-theme');if(s)r.setAttribute('data-theme',s)}catch(e){}
+b.addEventListener('click',function(){var d=r.getAttribute('data-theme');
+var cur=d||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
+var n=cur==='dark'?'light':'dark';r.setAttribute('data-theme',n);
+try{localStorage.setItem('ccar-theme',n)}catch(e){}})})();
+</script>
+</body>
+</html>

@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>01 · 核心考点详解（五大领域）</title>
+<style>
+:root{--bg:#fff;--fg:#1f2328;--muted:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--accent:#0969da;--quote:#eaf2fb;--code:#eff1f3}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1117;--fg:#e6edf3;--muted:#9198a1;--line:#3d444d;--soft:#151b23;--accent:#4493f8;--quote:#14233a;--code:#262c36}}
+:root[data-theme="dark"]{--bg:#0d1117;--fg:#e6edf3;--muted:#9198a1;--line:#3d444d;--soft:#151b23;--accent:#4493f8;--quote:#14233a;--code:#262c36}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.75 -apple-system,BlinkMacSystemFont,"Hiragino Sans","PingFang SC","Noto Sans CJK SC","Segoe UI",sans-serif}
+.wrap{max-width:60rem;margin:0 auto;padding:1.5rem 16px 4rem}
+.nav{display:flex;flex-wrap:wrap;gap:.4rem .9rem;align-items:center;padding:.6rem 0 1rem;border-bottom:1px solid var(--line);margin-bottom:1.5rem;font-size:.9rem}
+.nav a{color:var(--accent);text-decoration:none}.nav a:hover{text-decoration:underline}
+.nav .cur{font-weight:700;color:var(--fg)}
+.nav button{margin-left:auto;background:var(--soft);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:.25rem .7rem;cursor:pointer;font:inherit}
+h1,h2,h3,h4{line-height:1.35;margin:2rem 0 .8rem;scroll-margin-top:1rem}
+h1{font-size:1.9rem;border-bottom:1px solid var(--line);padding-bottom:.4rem;margin-top:.5rem}
+h2{font-size:1.45rem;border-bottom:1px solid var(--line);padding-bottom:.3rem}
+h3{font-size:1.2rem}h4{font-size:1.05rem}
+a{color:var(--accent)}
+p,ul,ol,blockquote,table,pre,details{margin:0 0 1rem}
+li{margin:.2rem 0}
+blockquote{margin-left:0;padding:.6rem 1rem;background:var(--quote);border-left:4px solid var(--accent);border-radius:0 6px 6px 0;color:var(--fg)}
+blockquote p:last-child{margin-bottom:0}
+code{background:var(--code);padding:.15em .4em;border-radius:5px;font:.88em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+pre{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:1rem;overflow-x:auto;line-height:1.5}
+pre code{background:none;padding:0;font-size:.85rem}
+.tbl{overflow-x:auto;margin:0 0 1rem}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--line);padding:.45rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--soft)}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--soft) 55%,transparent)}
+hr{border:0;border-top:1px solid var(--line);margin:2rem 0}
+details{border:1px solid var(--line);border-radius:8px;padding:.5rem 1rem;background:var(--soft)}
+summary{cursor:pointer;font-weight:600;color:var(--accent)}
+details[open] summary{margin-bottom:.5rem}
+input[type=checkbox]{margin-right:.4rem}
+li:has(>input[type=checkbox]){list-style:none;margin-left:-1.2rem}
+@media (max-width:600px){body{font-size:15px}h1{font-size:1.5rem}h2{font-size:1.25rem}}
+@media print{.nav button{display:none}details{border:0;background:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="nav"><a href="README.html">README</a><span class="cur">01 核心考点</span><a href="02-场景与答题技巧.html">02 场景与技巧</a><a href="03-练习题库.html">03 练习题库</a><a href="progress.html">进度</a><a href="review_report.html">审查报告</a><a href="study/D1-智能体架构与编排-详解.html">D1</a><a href="study/D2-工具设计与MCP集成-详解.html">D2</a><a href="study/D3-ClaudeCode配置与工作流-详解.html">D3</a><a href="study/D4-提示工程与结构化输出-详解.html">D4</a><a href="study/D5-上下文管理与可靠性-详解.html">D5</a><button id="t" type="button" aria-label="切换主题">◐ 主题</button></nav>
+<main>
+<h1 id="h1">01 · 核心考点详解（五大领域）</h1>
+<blockquote>
+<p>依据官方考纲 v1.1 的 30 条任务陈述整理。每个领域含：考什么 → 关键概念 → 官方补充 → 常见陷阱 → 动手练习。
+学习顺序建议：D4 → D1 → D2 → D3 → D5（先打结构化输出基础，再攻最大权重 D1）。</p>
+<p>📘 <strong>详细版</strong>：每个领域另有分册详解（<code>study/D1–D5-*.md</code>）——逐条任务陈述展开 + 示意代码/配置 + 考点陷阱对照 + 必背清单 + 10 道自测题（含答案）。分册已与官方 Exam Guide v1.1 逐条照合。<strong>本文件保留为快速复习摘要</strong>，日常学习以分册为主。</p>
+</blockquote>
+<hr>
+<h2 id="p">D1 · Agentic Architecture &amp; Orchestration（智能体架构与编排）— 27%，约 16 题</h2>
+<h3 id="h3">任务陈述（官方）</h3>
+<ul>
+<li>1.1 设计并实现自主任务执行的 agentic loops</li>
+<li>1.2 用 coordinator/subagent 模式编排多智能体系统</li>
+<li>1.3 配置子智能体调用、上下文传递与派生</li>
+<li>1.4 实现带强制执行（enforcement）与交接（handoff）的多步工作流</li>
+<li>1.5 应用 Agent SDK hooks 拦截工具调用与规范化数据</li>
+<li>1.6 设计任务分解策略</li>
+<li>1.7 管理会话状态、恢复与分叉（forking）</li>
+</ul>
+<h3 id="h3">关键概念</h3>
+<p><strong>Agentic loop（智能体循环）</strong></p>
+<ul>
+<li>基本形态：模型响应 → 若 <code>stop_reason == &quot;tool_use&quot;</code> 则执行工具、把 <code>tool_result</code> 追加回消息列表、继续循环；若 <code>stop_reason == &quot;end_turn&quot;</code> 则任务结束。</li>
+<li><strong>考试铁律：用 <code>stop_reason</code> 控制循环，永远不要解析模型回复里的文字</strong>（&quot;如果回复里说完成就停&quot;是典型错误答案，见模式 11）。</li>
+<li>生产级循环可以有 max-iterations 作为<strong>保险丝</strong>，但<strong>把任意的迭代上限当作主要终止机制是官方点名的反模式</strong>；也不要用&quot;助手有没有输出文本&quot;判断完成。工具失败要显式上报，不让失败静默变成&quot;看起来成功&quot;。</li>
+<li>模型驱动决策（Claude 根据上下文选下一个工具） vs 预先配置的决策树/固定工具序列——这是 1.1 的区分点。</li>
+</ul>
+<p><strong>多智能体编排（coordinator / subagent）</strong></p>
+<ul>
+<li><strong>hub-and-spoke</strong>：所有子智能体通信、错误处理、信息路由都经过 coordinator（便于观测、统一错误处理、受控的信息流）。</li>
+<li>子智能体<strong>上下文隔离</strong>，不继承 coordinator 的对话历史：任务所需信息必须<strong>显式写进 prompt</strong>（含上游智能体的完整发现）。&quot;子智能体应该知道我们之前聊过什么&quot;是错误假设。</li>
+<li>子智能体通过 <strong>Task 工具</strong>派生；<strong>coordinator 的 <code>allowedTools</code> 必须包含 <code>&quot;Task&quot;</code></strong> 才能调用子智能体。<code>AgentDefinition</code> 配置每类子智能体的描述、系统提示和工具限制。</li>
+<li><strong>并行</strong>：在<strong>同一次 coordinator 响应里发出多个 Task 调用</strong>，而不是分多轮；有依赖的任务串行并传递中间产物。</li>
+<li>coordinator 应按查询复杂度<strong>动态选择</strong>调用哪些子智能体，而不是总走完整流水线；也要评估综合结果的缺口，再向搜索/分析子智能体<strong>重新委派</strong>直到覆盖足够。</li>
+<li><strong>coordinator 的任务分解过窄</strong>（如把&quot;创意产业&quot;只拆成视觉艺术）会导致报告漏掉音乐/写作/电影——此时各子智能体都正常，<strong>根因在 coordinator</strong>，不要怪下游。</li>
+<li>coordinator 的 prompt 应写<strong>研究目标与质量标准</strong>，而不是逐步操作指令，以保留子智能体的适应性。</li>
+<li>子智能体间传递上下文时，用结构化格式把<strong>内容与元数据</strong>（来源 URL、文档名、页码）分开，保留出处。</li>
+</ul>
+<p><strong>Hooks（工具调用拦截）</strong></p>
+<ul>
+<li><strong>拦截出站调用的 hook（PreToolUse 类）</strong>：执行前检查，可<strong>拒绝</strong>违规调用（如超过 $500 的退款），并<strong>重定向到替代流程</strong>（如转人工升级）→ &quot;必须永不违反&quot;的政策级规则的正确落点。</li>
+<li><strong>PostToolUse</strong>：拦截工具<strong>结果</strong>，在模型处理前做转换。官方主用途是<strong>规范化异构数据格式</strong>（Unix 时间戳、ISO 8601、数值状态码等来自不同 MCP 工具的格式）；审计只是副用途。</li>
+<li><strong>核心命题：当要求确定性合规时，提示词指令有非零的失败率</strong>。&quot;必须/绝不&quot;级别、且<strong>要求保证</strong>的规则（身份验证先于金融操作、金额上限、生产环境禁令）必须落在代码层：hook 拒绝、窄工具内校验、<strong>程序化前置条件</strong>。</li>
+<li><strong>程序化前置条件（前置门）</strong>：在 <code>get_customer</code> 返回已验证的客户 ID 之前，阻止 <code>lookup_order</code> / <code>process_refund</code>。官方样题：12% 的运行跳过了 <code>get_customer</code>，正解就是这个前置门，不是更强的提示词、few-shot 或路由分类器。</li>
+<li>⚠️ 适用前提：<strong>只有&quot;保证级&quot;要求才一律走代码</strong>。判断质量/校准问题（升级边界不清、工具选错）的第一步是明确标准 + few-shot / 完善工具描述，见 D2、D5。</li>
+</ul>
+<p><strong>任务分解与会话管理</strong></p>
+<ul>
+<li>分解策略：<strong>提示链（固定顺序流水线）</strong>适合可预测的多方面审查；<strong>动态自适应分解</strong>适合开放式调查（先摸结构、找高影响区域、再随发现调整计划）。</li>
+<li>大型代码审查：<strong>逐文件的本地分析 pass + 单独的跨文件集成 pass</strong>，避免注意力稀释与自相矛盾的反馈。</li>
+<li>一个客户消息含多个问题时：拆成独立条目，共享上下文并行调查，再综合成统一回复。</li>
+<li>会话管理：<code>--resume &lt;会话名&gt;</code> 恢复具名会话；<code>fork_session</code> 从共同基线分叉出探索分支。<strong>恢复时若之前的工具结果已过期（stale），用结构化摘要开新会话比续用更可靠</strong>；续用时要告诉智能体哪些文件已改动，让它针对性重新分析。</li>
+</ul>
+<h3 id="h3">常见陷阱</h3>
+<div class="tbl"><table><thead><tr>
+<th>陷阱</th>
+<th>为什么错</th>
+</tr>
+</thead><tbody><tr>
+<td>&quot;用更大的模型/更长上下文窗口解决&quot;</td>
+<td>解决不了注意力、工具选择、信息缺失问题（模式 1）</td>
+</tr>
+<tr>
+<td>&quot;在系统提示里大写强调规则&quot;</td>
+<td>仍是概率性的；要求保证时必须上代码层（模式 2）</td>
+</tr>
+<tr>
+<td>&quot;把 N 个子智能体合并成一个智能体&quot;</td>
+<td>作为&quot;描述/上下文不足&quot;的<strong>第一步</strong>过度；也丢掉并行与隔离（模式 5）。合并并非绝对错误</td>
+</tr>
+<tr>
+<td>&quot;失败后盲重试&quot;</td>
+<td>永久性错误和源数据缺失不会因重试改变（模式 7）；一过性错误在子智能体内<strong>本地有限重试</strong>是正确的</td>
+</tr>
+<tr>
+<td>解析回复文字判断循环状态</td>
+<td>必须用 <code>stop_reason</code>（模式 11）</td>
+</tr>
+<tr>
+<td>把迭代上限当主要终止条件</td>
+<td>官方反模式；上限只能是保险丝</td>
+</tr>
+<tr>
+<td>怪罪下游智能体</td>
+<td>先看 coordinator 的分解与委派记录</td>
+</tr>
+</tbody></table></div>
+<h3 id="h3">动手练习</h3>
+<ol>
+<li>用 Agent SDK 写一个完整 agentic loop：正确响应 <code>tool_use</code>/<code>end_turn</code>，带 max-iterations 保险丝。</li>
+<li>加一个拦截 hook：金额超阈值的退款被拒绝并重定向到人工升级；再加一个 PostToolUse hook 把时间戳统一成 ISO 8601。</li>
+<li>写一个 coordinator，<code>allowedTools</code> 含 <code>&quot;Task&quot;</code>，在一次响应中并行派发 2 个 subagent，任务描述里显式带上所有约束和上游发现。</li>
+</ol>
+<hr>
+<h2 id="p-p-p">D2 · Tool Design &amp; MCP Integration（工具设计与 MCP 集成）— 18%，约 11 题</h2>
+<h3 id="h3">任务陈述（官方）</h3>
+<ul>
+<li>2.1 设计带清晰描述与边界的工具接口</li>
+<li>2.2 为 MCP 工具实现结构化错误响应</li>
+<li>2.3 在智能体间分布工具并配置 tool_choice</li>
+<li>2.4 将 MCP 服务器集成进 Claude Code 与智能体工作流</li>
+<li>2.5 选择并使用内置工具（Read、Write、Edit、Bash、Grep、Glob）</li>
+</ul>
+<h3 id="h3">关键概念</h3>
+<p><strong>工具描述 = 给模型的提示词（2.1）</strong></p>
+<ul>
+<li>工具描述是模型选工具的<strong>主要机制</strong>。要写清：做什么、输入格式、示例查询、边缘情况、<strong>与相似工具的边界（何时用/何时不用）</strong>。</li>
+<li>描述极简 + 功能重叠（如 <code>analyze_content</code> vs <code>analyze_document</code>）→ 误路由。修复：<strong>改名 + 重写描述</strong>消除重叠，或把通用工具<strong>拆分</strong>成目的明确的工具（各有输入/输出契约）。</li>
+<li>注意：<strong>系统提示里的关键词敏感指令</strong>可能覆盖精心写的工具描述，造成非预期的工具关联。</li>
+<li>&quot;first step&quot; 的判断（官方样题 Q2）：描述简略导致选错 → 先扩充描述；few-shot、路由层、合并工具都是更重或更偏的方案。合并工具是<strong>有效的架构选择，但不是&quot;描述不足&quot;时的第一步</strong>。</li>
+</ul>
+<p><strong>结构化错误（2.2）</strong></p>
+<ul>
+<li>MCP 用 <code>isError</code> 标志传达失败。返回<strong>结构化元数据</strong>：<code>errorCategory</code>（transient / validation / permission）+ <code>isRetryable</code> 布尔 + 人类可读描述；业务规则违反返回 <code>retriable: false</code> + 面向客户的解释。</li>
+<li>统一的泛化错误（&quot;Operation failed&quot;）让智能体无法恢复；原始堆栈同样不可行动。</li>
+<li><strong>区分&quot;访问失败&quot;（需要重试决策）和&quot;有效的空结果&quot;（成功的查询，只是没有匹配）</strong>——把失败伪装成空成功是最危险的（模式 8）。</li>
+<li><strong>子智能体先在本地恢复一过性故障</strong>，只把<strong>无法本地解决</strong>的错误连同部分结果与已尝试内容传给 coordinator。因此&quot;盲重试&quot;（模式 7）指的是对永久性错误重试，而不是否定一过性错误的本地有限重试。</li>
+</ul>
+<p><strong>工具分布与 tool_choice（2.3）</strong></p>
+<ul>
+<li>一个智能体工具过多（18 个 vs 4–5 个）会降低选择可靠性；专业之外的工具会被误用（如综合智能体去做网页搜索）。<strong>按角色限定工具</strong>，仅给少量高频跨角色工具（如给综合智能体一个范围受限的 <code>verify_fact</code>），复杂验证仍经 coordinator。</li>
+<li>用受限替代品取代泛用工具（如用校验 URL 的 <code>load_document</code> 取代 <code>fetch_url</code>）。</li>
+<li><strong><code>tool_choice</code> 三种</strong>：<code>&quot;auto&quot;</code>（模型可能只回文本）/ <code>&quot;any&quot;</code>（必须调某个工具，但自己选；文档类型未知且有多个抽取 schema 时用）/ 强制指定（<code>{&quot;type&quot;:&quot;tool&quot;,&quot;name&quot;:&quot;...&quot;}</code>，确保某工具先执行，后续步骤在后续轮次处理）。</li>
+</ul>
+<p><strong>MCP 配置与原语（2.4）</strong></p>
+<ul>
+<li><strong>项目级 <code>.mcp.json</code></strong>：团队共享；<strong>用户级 <code>~/.claude.json</code></strong>：个人/实验性。两者的服务器<strong>同时可用</strong>；所有已配置服务器的工具在连接时被发现。</li>
+<li><code>.mcp.json</code> 支持环境变量展开（<code>${GITHUB_TOKEN}</code>）——<strong>密钥不进仓库</strong>。</li>
+<li>MCP 原语：<strong>tools</strong>（动作）、<strong>resources</strong>（可读数据，官方强调可作<strong>内容目录</strong>——issue 摘要、文档层级、数据库 schema——减少探索性工具调用）、<strong>prompts</strong>（模板）。</li>
+<li>MCP 工具描述要写详尽，避免智能体偏向内置 Grep 而忽略更强的 MCP 工具；标准集成（如 Jira）<strong>优先用现成社区 MCP 服务器</strong>，团队特有流程才自建。</li>
+</ul>
+<p><strong>内置工具选型（2.5）</strong></p>
+<ul>
+<li><strong>Grep</strong> 搜内容（函数名、错误信息、import）；<strong>Glob</strong> 按路径/文件名模式找文件（如 <code>**/*.test.tsx</code>）；<strong>Read/Write</strong> 整文件；<strong>Edit</strong> 靠唯一文本匹配做精确修改。</li>
+<li><strong>Edit 因锚点文本不唯一而失败时，回退到 Read + Write</strong>。</li>
+<li><strong>渐进式理解</strong>：先 Grep 找入口，再 Read 顺着 import 追踪流程，而不是一开始读全部文件；经过包装模块时，先列出导出名，再逐个搜索。</li>
+<li>embeddings/向量数据库明确<strong>不在考试范围</strong>。</li>
+</ul>
+<h3 id="h3">常见陷阱</h3>
+<ul>
+<li>把错误藏起来（空结果冒充成功）→ 误导下游（模式 8）</li>
+<li>工具失败就整体停摆 → 一步失败不该中断整个工作流（模式 9）</li>
+<li>用关键词路由器/分类器做&quot;第一步&quot;→ 过度设计，绕过模型已有理解力（模式 4）</li>
+<li>发明不存在的配置项/参数（如 <code>.claude/config.json</code> 的 commands 数组）→ 模式 13</li>
+</ul>
+<h3 id="h3">动手练习</h3>
+<ol>
+<li>写一个 MCP 工具 <code>lookup_order</code>：成功返回订单 JSON；失败返回带 <code>errorCategory</code>、<code>isRetryable</code> 的结构化错误，并区分&quot;查询失败&quot;与&quot;无匹配订单&quot;。</li>
+<li>配置 <code>.mcp.json</code>（环境变量注入密钥）+ <code>~/.claude.json</code> 的个人服务器，确认两者同时可用。</li>
+<li>给智能体配置 4–5 个职责清晰的工具，并试 <code>tool_choice</code> 的 <code>any</code> 与强制指定。</li>
+</ol>
+<hr>
+<h2 id="p">D3 · Claude Code Configuration &amp; Workflows — 20%，约 12 题</h2>
+<h3 id="h3">任务陈述（官方）</h3>
+<ul>
+<li>3.1 配置 CLAUDE.md 层级、作用域与模块化</li>
+<li>3.2 创建自定义 slash commands 与 skills</li>
+<li>3.3 应用路径特定规则实现条件性约定加载</li>
+<li>3.4 在 plan mode 与直接执行之间做选择</li>
+<li>3.5 应用迭代细化技术</li>
+<li>3.6 将 Claude Code 集成进 CI/CD 流水线</li>
+</ul>
+<h3 id="h3">关键概念</h3>
+<p><strong>CLAUDE.md 层级与模块化（3.1）</strong></p>
+<ul>
+<li>三级：<strong>user 级</strong>（<code>~/.claude/CLAUDE.md</code>）→ <strong>project 级</strong>（根 <code>CLAUDE.md</code> 或 <code>.claude/CLAUDE.md</code>）→ <strong>目录级</strong>（子目录 <code>CLAUDE.md</code>）。</li>
+<li><strong>user 级只对本人生效，不会通过版本控制分享给队友</strong>——典型诊断题：新成员没拿到指令，因为指令写在了 user 级。</li>
+<li><strong><code>@import</code></strong>：在 CLAUDE.md 里引用外部文件保持模块化（如每个包只导入相关规范文件）。<code>.claude/rules/</code> 可把庞大的 CLAUDE.md 拆成按主题的文件（testing.md、api-conventions.md 等）。</li>
+<li><code>/memory</code> 命令用来<strong>确认加载了哪些记忆文件</strong>，诊断跨会话行为不一致。</li>
+</ul>
+<p><strong>规则放哪？——判断轴是&quot;约定是否集中在单个目录&quot;</strong></p>
+<div class="tbl"><table><thead><tr>
+<th>约定的分布</th>
+<th>正确载体</th>
+</tr>
+</thead><tbody><tr>
+<td>个人偏好</td>
+<td>user 级 <code>~/.claude/CLAUDE.md</code></td>
+</tr>
+<tr>
+<td>团队通用约定</td>
+<td>project 级 CLAUDE.md</td>
+</tr>
+<tr>
+<td><strong>只属于某一个目录</strong>（如某包专属）</td>
+<td>该目录的子目录 <code>CLAUDE.md</code></td>
+</tr>
+<tr>
+<td><strong>按文件类型散布在多个目录</strong>（如各处的 <code>*.test.tsx</code>）</td>
+<td><strong><code>.claude/rules/</code> + <code>paths</code> glob</strong></td>
+</tr>
+</tbody></table></div>
+<p><strong>路径作用域规则（3.3）</strong></p>
+<ul>
+<li><code>.claude/rules/</code> 文件的 YAML frontmatter 用 <code>paths</code> glob（如 <code>[&quot;terraform/**/*&quot;]</code>、<code>[&quot;**/*.test.*&quot;]</code>）→ <strong>仅编辑匹配文件时才加载</strong>，省 token。</li>
+<li>约定跨多个目录时，glob 规则优于子目录 CLAUDE.md（后者绑定目录）。把规则全塞根 CLAUDE.md 再靠模型推断是不可靠的。</li>
+</ul>
+<p><strong>Commands 与 Skills（3.2）</strong></p>
+<ul>
+<li>命令：<strong><code>.claude/commands/</code>（项目级，随仓库共享）</strong> vs <strong><code>~/.claude/commands/</code>（个人）</strong>。官方样题里的 <code>.claude/config.json</code> commands 数组是<strong>不存在的机制</strong>（模式 13）。</li>
+<li>Skills：<code>.claude/skills/&lt;name&gt;/SKILL.md</code>，frontmatter：<strong><code>context: fork</code></strong>（在隔离子上下文运行，避免冗长/探索性输出污染主对话）、<strong><code>allowed-tools</code></strong>（限制工具，如只允许写文件以防破坏性操作）、<strong><code>argument-hint</code></strong>（无参调用时提示所需参数）。个人变体放 <code>~/.claude/skills/</code> 并<strong>改名</strong>，避免影响队友。</li>
+<li>选择：<strong>总是需要的通用规范 → CLAUDE.md；任务专属、按需调用 → skill</strong>。</li>
+</ul>
+<p><strong>Plan mode vs 直接执行（3.4）</strong></p>
+<ul>
+<li>判断轴是<strong>任务复杂度与架构含义</strong>，不是&quot;用户想不想先审批&quot;：大规模改动、多种合理方案、架构决策、多文件修改（微服务拆分、影响 45+ 文件的库迁移）→ <strong>plan mode</strong>；范围明确的小改动（带明确堆栈的单文件 bug、加一个校验）→ <strong>直接执行</strong>。</li>
+<li>可组合：plan mode 调研 + 直接执行落地。冗长的探索用 <strong>Explore subagent</strong> 隔离，只返回摘要。</li>
+</ul>
+<p><strong>迭代细化（3.5）</strong></p>
+<ul>
+<li><strong>输入/输出具体示例（2–3 个）</strong>：散文描述被不一致理解时最有效。</li>
+<li><strong>测试驱动迭代</strong>：先写测试（含边缘与性能），再把失败反馈给 Claude 逐步改进。</li>
+<li><strong>访谈模式</strong>：让 Claude 先提问，暴露开发者没想到的考虑（缓存失效策略、失败模式）。</li>
+<li>问题相互影响 → <strong>一条消息里一次性给全</strong>；相互独立 → 逐个顺序处理。</li>
+</ul>
+<p><strong>CI/CD 集成（3.6）</strong></p>
+<ul>
+<li>非交互：<code>claude -p/--print</code>（避免等待交互输入而挂起；<code>CLAUDE_HEADLESS</code>、<code>--batch</code> 是虚构的）。结构化输出：<code>--output-format json</code> + <code>--json-schema</code>，可自动发成行内 PR 评论。</li>
+<li><strong>CLAUDE.md</strong> 是给 CI 里的 Claude Code 提供项目上下文（测试标准、夹具约定、审查标准）的机制。</li>
+<li><strong>会话隔离</strong>：生成代码的同一会话来审查自己的改动效果较差，应使用<strong>独立的审查实例</strong>。</li>
+<li>新提交后重跑审查：把<strong>之前的发现带进上下文</strong>，只报告新问题或仍未解决的问题，避免重复评论；做测试生成时提供<strong>已有测试文件</strong>以避免重复场景。</li>
+</ul>
+<h3 id="h3">常见陷阱</h3>
+<ul>
+<li>把所有约定堆在根 CLAUDE.md（上下文膨胀 + 无路径隔离）</li>
+<li>用交互式会话跑 CI（应该用 <code>-p</code>）</li>
+<li>从模型自由文本里正则提取结果（应该用 <code>--json-schema</code>）</li>
+<li>让开发者&quot;记住规则&quot;来代替配置（模式 10：把系统的活推给人）</li>
+<li>把 plan mode 简化成&quot;要审批就用&quot;（官方判断轴是复杂度）</li>
+</ul>
+<h3 id="h3">动手练习</h3>
+<ol>
+<li>给真实项目建 CLAUDE.md 层级 + <code>@import</code> + 一条 <code>.claude/rules/</code> 路径作用域规则（如 <code>**/*.test.*</code>），用 <code>/memory</code> 确认加载。</li>
+<li>写一个项目级 command 和一个带 <code>context: fork</code> / <code>allowed-tools</code> 的 skill。</li>
+<li>在 CI 脚本里用 <code>claude -p --output-format json --json-schema ...</code> 跑审查，并带上前次发现去重。</li>
+</ol>
+<hr>
+<h2 id="p-p-p-p">D4 · Prompt Engineering &amp; Structured Output — 20%，约 12 题</h2>
+<h3 id="h3">任务陈述（官方）</h3>
+<ul>
+<li>4.1 设计带明确标准的提示词，提高精度、降低误报</li>
+<li>4.2 应用 few-shot 提示提升一致性与质量</li>
+<li>4.3 用 tool use 与 JSON Schema 强制结构化输出</li>
+<li>4.4 为抽取实现校验、重试与反馈循环</li>
+<li>4.5 设计高效的批处理策略</li>
+<li>4.6 设计多实例/多遍审查架构</li>
+</ul>
+<h3 id="h3">关键概念</h3>
+<p><strong>明确标准（4.1）</strong></p>
+<ul>
+<li>官方的焦点是<strong>降低误报</strong>（如代码审查）：写明<strong>报告什么（bug、安全）/ 跳过什么（轻微风格、本地惯例）</strong>，如&quot;仅当注释所声称的行为与代码实际行为矛盾时才标记&quot;。</li>
+<li>&quot;要保守&quot;、&quot;只报告高置信度发现&quot;这类泛泛指令<strong>无法</strong>提高精度；按类别的明确标准才行。误报率高的类别会损害对准确类别的信任——可<strong>暂时关闭</strong>高误报类别，改进后再开。</li>
+<li>为每个严重度等级给出<strong>带具体代码示例</strong>的标准。抽取任务同理：每个字段要有类型、取值、缺失行为、歧义行为。</li>
+</ul>
+<p><strong>Few-shot（4.2）</strong></p>
+<ul>
+<li>当仅有详细指令仍不一致时，few-shot 是最有效的手段。用 <strong>2–4 个针对歧义场景的示例</strong>，并展示<strong>为何选这个行动而非其他合理选项</strong>。</li>
+<li>示例也用来展示期望的输出格式（位置、问题、严重度、修复建议），区分&quot;可接受的模式&quot;与&quot;真问题&quot;以降误报，并能<strong>泛化到新模式</strong>；对多样文档结构（行内引用 vs 参考文献）和减少抽取幻觉/空值也有效。</li>
+</ul>
+<p><strong>结构化输出（4.3）</strong></p>
+<ul>
+<li>正解：<strong>tool use + JSON Schema</strong>，消除 JSON 语法错误。<code>tool_choice</code>：<code>&quot;auto&quot;</code>（可能只回文本）/ <code>&quot;any&quot;</code>（必须调工具，文档类型未知且有多个 schema 时用）/ 强制指定（让某个抽取先跑）。</li>
+<li>⚠️ <strong>strict schema 只消除语法错误，不能防止语义错误</strong>（明细合计 ≠ 总额、值填错字段）。</li>
+<li>Schema 设计：<code>required</code> vs optional；<strong>源文档可能没有的信息设为 optional/nullable</strong>，避免模型为满足 required 而<strong>编造</strong>；enum 加 <code>&quot;unclear&quot;</code>；&quot;other + detail&quot; 兜底；在提示里补充<strong>格式规范化规则</strong>。</li>
+<li>反解：让模型&quot;输出 JSON 然后正则解析&quot;（模式 11）。</li>
+</ul>
+<p><strong>校验-重试循环（4.4）</strong></p>
+<ul>
+<li>重试时把<strong>原文档 + 失败的抽取结果 + 具体校验错误</strong>一并带回。</li>
+<li><strong>重试的边界</strong>：信息根本不在源文档里（在外部文档中）时重试无效；格式不符、结构性错误可以靠重试修复。</li>
+<li>区分<strong>语义校验错误</strong>（合计不符、字段错位）与<strong>schema 语法错误</strong>（tool use 已消除）。自校验设计：同时抽取 <code>calculated_total</code> 与 <code>stated_total</code> 以标记差异，用 <code>conflict_detected</code> 标记源数据矛盾；<code>detected_pattern</code> 字段用于分析开发者驳回发现的规律。</li>
+<li>超过重试上限 → 升级人工（与 D5 联动）。</li>
+</ul>
+<p><strong>批处理（4.5）</strong></p>
+<ul>
+<li><strong>Message Batches API</strong>：50% 成本节省、<strong>最长 24 小时处理窗口、不保证延迟 SLA</strong>、<code>custom_id</code> 关联结果；<strong>不支持单个请求内的多轮工具调用</strong>。</li>
+<li>适合<strong>不阻塞、能容忍延迟</strong>的工作（夜间报告、每周审计、夜间测试生成）；<strong>不适合阻塞型流程（如 pre-merge 检查）</strong>——这类用同步 API。</li>
+<li>按 SLA 倒推提交频率；失败时<strong>只重提失败的文档</strong>（用 <code>custom_id</code> 找出，必要时先分块）；大批量前先在<strong>样本集上打磨提示</strong>，提高一次成功率。</li>
+</ul>
+<p><strong>多实例/多遍审查（4.6）</strong></p>
+<ul>
+<li><strong>自审的局限</strong>：模型保留了生成时的推理上下文，在同一会话里不易质疑自己的决定。<strong>独立的审查实例</strong>（没有先前推理上下文）比&quot;自审指令&quot;或扩展思考更能发现细微问题。</li>
+<li><strong>多遍审查（官方定义）</strong>：<strong>逐文件的本地分析 pass + 单独的跨文件集成 pass</strong>，避免注意力稀释和自相矛盾（官方样题：14 个文件单遍审查质量不均）。&quot;先粗筛再精审&quot;的漏斗式不是官方定义。</li>
+<li><strong>跨运行取共识</strong>（三次里至少两次出现才报告）会压制间歇性发现真问题的能力（模式 12）。</li>
+<li>验证 pass 里让模型对每个发现<strong>自报置信度</strong>，用于<strong>经校准的审查路由</strong>（见 D5 5.5）。</li>
+</ul>
+<h3 id="h3">常见陷阱</h3>
+<ul>
+<li>强调语气（&quot;务必准确！！&quot;）、&quot;只报告高置信度&quot;代替明确标准（模式 2）</li>
+<li>解析自由文本当结构化数据（模式 11）</li>
+<li>用&quot;更大模型/更大上下文&quot;解决一致性或注意力问题（模式 1）</li>
+<li>对永久性错误（信息不在源文档中）盲重试（模式 7）</li>
+<li>把 Batches 用于 pre-merge 这类阻塞流程</li>
+</ul>
+<h3 id="h3">动手练习</h3>
+<ol>
+<li>设计发票抽取 JSON Schema：required 字段、nullable 可选字段、<code>&quot;unclear&quot;</code> + &quot;other+detail&quot;、<code>calculated_total</code>/<code>stated_total</code>。</li>
+<li>实现校验-重试循环：校验失败 → 带原文档 + 失败结果 + 具体错误重试 → 最多 3 次 → 升级人工；记录哪些错误可重试。</li>
+<li>提交 100 份文档的 Batch，按 <code>custom_id</code> 重提失败项（超长文档先分块），并按 SLA 估算处理时间。</li>
+</ol>
+<hr>
+<h2 id="p">D5 · Context Management &amp; Reliability — 15%，约 9 题</h2>
+<h3 id="h3">任务陈述（官方）</h3>
+<ul>
+<li>5.1 管理对话上下文以在长交互中保留关键信息</li>
+<li>5.2 设计升级（escalation）与歧义消解模式</li>
+<li>5.3 实现多智能体系统中的错误传播</li>
+<li>5.4 管理大型代码库探索中的上下文</li>
+<li>5.5 设计人工审核工作流与置信度校准</li>
+<li>5.6 保留信息溯源（provenance）并处理多源综合中的不确定性</li>
+</ul>
+<h3 id="h3">关键概念</h3>
+<p><strong>长会话上下文（5.1）</strong></p>
+<ul>
+<li><strong>渐进式摘要的风险</strong>：数字、百分比、日期、客户陈述的期望被压成含糊的概括。对策：把交易事实（金额、日期、订单号、状态）抽取到一个持久的 <strong>&quot;case facts&quot; 块</strong>，<strong>放在被摘要的历史之外</strong>，每次提示都带上；多问题会话用单独的结构化上下文层。</li>
+<li><strong>&quot;lost in the middle&quot;</strong>：长输入的开头和结尾处理可靠，中部可能被忽略。对策：把关键发现摘要放在<strong>聚合输入的开头</strong>，详细结果用显式小节标题组织。</li>
+<li>工具结果会按&quot;占 token 与相关性不成比例&quot;的方式累积（一次订单查询 40+ 字段，只需 5 个）→ <strong>先裁剪到相关字段</strong>。</li>
+<li>上游智能体在下游上下文预算有限时，应返回<strong>结构化数据</strong>（要点、引用、相关度），而不是冗长内容；并要求子智能体输出元数据（日期、来源位置、方法背景）。</li>
+<li>后续 API 请求要传<strong>完整对话历史</strong>以保持连贯。</li>
+</ul>
+<p><strong>升级与歧义消解（5.2）</strong></p>
+<ul>
+<li><strong>合适的升级触发器</strong>：客户<strong>要求人工</strong>；政策<strong>例外/空白</strong>（政策没覆盖该请求，如竞品比价而政策只讲本站调价）；<strong>无法取得有意义进展</strong>。</li>
+<li>客户<strong>明确要求人工 → 立即转交，不要先调查</strong>；若只是表达不满、问题在能力范围内，先承认情绪并提出解决方案，<strong>客户再次坚持时再升级</strong>。</li>
+<li>工具返回<strong>多个匹配客户</strong> → 要求补充识别信息，<strong>不要用启发式猜</strong>。</li>
+<li><strong>情绪（sentiment）与模型自报置信度都不是&quot;案件复杂度&quot;的可靠代理</strong>，不能单独作为触发器（模式 3）。</li>
+<li>升级边界模糊（该升的没升、不该升的升了）时，<strong>第一步</strong>是在系统提示里写<strong>明确的升级标准 + few-shot 示例</strong>，而不是上分类器、情绪分析或自报置信度路由（官方样题 Q3）。</li>
+<li>交接给人工的是<strong>结构化摘要</strong>（客户 ID、根因、金额、建议动作），因为人工看不到对话记录。</li>
+</ul>
+<p><strong>错误传播（5.3）</strong></p>
+<ul>
+<li>结构化错误上下文：<strong>失败类型、尝试的查询、部分结果、可选替代方案</strong>。泛化状态（&quot;search unavailable&quot;）会藏起信息。</li>
+<li>区分<strong>访问失败</strong>（超时，需重试决策）与<strong>有效空结果</strong>（成功但无匹配）。</li>
+<li>子智能体<strong>先本地恢复一过性故障</strong>，只传播无法解决的错误（含已尝试内容与部分结果）。</li>
+<li>反模式两种：<strong>静默吞掉错误当空成功</strong>；<strong>一次失败就终止整个工作流</strong>。</li>
+<li>综合输出带<strong>覆盖度标注</strong>：哪些结论有充分支撑，哪些主题因来源不可用而有缺口。</li>
+</ul>
+<p><strong>大型代码库探索（5.4）</strong></p>
+<ul>
+<li>长会话退化征兆：开始给出不一致的答案、引用&quot;典型模式&quot;而不是之前发现的具体类。</li>
+<li>对策：<strong>scratchpad 文件</strong>记录关键发现；用子智能体隔离冗长探索；阶段之间<strong>先总结再派生下一阶段</strong>；<code>/compact</code> 在上下文被探索输出塞满时压缩。</li>
+<li><strong>崩溃恢复</strong>：各智能体把状态导出到已知位置，coordinator 恢复时加载 <strong>manifest</strong> 并注入智能体 prompt。</li>
+</ul>
+<p><strong>人工审核与校准（5.5）</strong></p>
+<ul>
+<li><strong>总体准确率（如 97%）可能掩盖特定文档类型或字段上的低表现</strong>；自动化前要<strong>按文档类型和字段分段</strong>验证。</li>
+<li>对<strong>高置信度抽取也做分层随机抽样</strong>，持续测量错误率、发现新型错误模式。</li>
+<li>让模型输出<strong>字段级置信度</strong>，再用<strong>带标注的验证集校准</strong>阈值；低置信度或来源矛盾/模糊的抽取路由给人审，优先使用有限的审核人力。</li>
+<li>⚠️ 因此<strong>经校准的字段级置信度可用于路由；未校准的自报置信度不可用</strong>。</li>
+<li>审批门仍按影响分级：高影响操作（退款超限、生产变更、对外发送）必须人批，低影响批量任务可自动 + 抽检。</li>
+</ul>
+<p><strong>溯源与不确定性（5.6）</strong></p>
+<ul>
+<li>摘要压缩会<strong>丢失来源归属</strong>：要求子智能体输出结构化 <strong>claim–source 映射</strong>（来源 URL、文档名、相关摘录），综合时保留并合并。</li>
+<li>来源冲突 → <strong>带来源标注呈现冲突</strong>，不要任意选一个；必要时由 coordinator 决定如何调和。</li>
+<li>要求输出<strong>发布/采集日期</strong>，避免把时间差误读为矛盾；报告里区分&quot;成熟结论&quot;与&quot;有争议结论&quot;；财务数据用表格、新闻用叙述、技术发现用结构化列表，不要统一成同一格式。</li>
+</ul>
+<h3 id="h3">常见陷阱</h3>
+<ul>
+<li>单独以情绪/自报置信度触发升级（模式 3）</li>
+<li>事后审计代替事前预防（模式 6：告警在损害发生后才响）</li>
+<li>把失败传成空成功（模式 8）；一步失败全盘终止（模式 9）</li>
+<li>让用户/开发者重复做系统该做的事（模式 10）</li>
+<li>只看总体准确率就减少人审</li>
+</ul>
+<h3 id="h3">动手练习</h3>
+<ol>
+<li>给客服 agent 写升级规则表（明确要求人工、政策空白、无进展）+ few-shot 示例，并写交接摘要模板。</li>
+<li>实现&quot;失败显式传播&quot;：子智能体返回含失败类型/已尝试查询/部分结果的结构化错误，coordinator 带覆盖度标注继续。</li>
+<li>构造 30 轮长对话，验证金额/日期在摘要中被稀释，然后用 case facts 块修复。</li>
+</ol>
+
+</main>
+</div>
+<script>
+(function(){var r=document.documentElement,b=document.getElementById('t');
+try{var s=localStorage.getItem('ccar-theme');if(s)r.setAttribute('data-theme',s)}catch(e){}
+b.addEventListener('click',function(){var d=r.getAttribute('data-theme');
+var cur=d||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
+var n=cur==='dark'?'light':'dark';r.setAttribute('data-theme',n);
+try{localStorage.setItem('ccar-theme',n)}catch(e){}})})();
+</script>
+</body>
+</html>

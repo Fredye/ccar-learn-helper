@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Claude Certified Architect 认证 · 学习路线图</title>
+<style>
+:root{--bg:#fff;--fg:#1f2328;--muted:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--accent:#0969da;--quote:#eaf2fb;--code:#eff1f3}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1117;--fg:#e6edf3;--muted:#9198a1;--line:#3d444d;--soft:#151b23;--accent:#4493f8;--quote:#14233a;--code:#262c36}}
+:root[data-theme="dark"]{--bg:#0d1117;--fg:#e6edf3;--muted:#9198a1;--line:#3d444d;--soft:#151b23;--accent:#4493f8;--quote:#14233a;--code:#262c36}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.75 -apple-system,BlinkMacSystemFont,"Hiragino Sans","PingFang SC","Noto Sans CJK SC","Segoe UI",sans-serif}
+.wrap{max-width:60rem;margin:0 auto;padding:1.5rem 16px 4rem}
+.nav{display:flex;flex-wrap:wrap;gap:.4rem .9rem;align-items:center;padding:.6rem 0 1rem;border-bottom:1px solid var(--line);margin-bottom:1.5rem;font-size:.9rem}
+.nav a{color:var(--accent);text-decoration:none}.nav a:hover{text-decoration:underline}
+.nav .cur{font-weight:700;color:var(--fg)}
+.nav button{margin-left:auto;background:var(--soft);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:.25rem .7rem;cursor:pointer;font:inherit}
+h1,h2,h3,h4{line-height:1.35;margin:2rem 0 .8rem;scroll-margin-top:1rem}
+h1{font-size:1.9rem;border-bottom:1px solid var(--line);padding-bottom:.4rem;margin-top:.5rem}
+h2{font-size:1.45rem;border-bottom:1px solid var(--line);padding-bottom:.3rem}
+h3{font-size:1.2rem}h4{font-size:1.05rem}
+a{color:var(--accent)}
+p,ul,ol,blockquote,table,pre,details{margin:0 0 1rem}
+li{margin:.2rem 0}
+blockquote{margin-left:0;padding:.6rem 1rem;background:var(--quote);border-left:4px solid var(--accent);border-radius:0 6px 6px 0;color:var(--fg)}
+blockquote p:last-child{margin-bottom:0}
+code{background:var(--code);padding:.15em .4em;border-radius:5px;font:.88em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+pre{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:1rem;overflow-x:auto;line-height:1.5}
+pre code{background:none;padding:0;font-size:.85rem}
+.tbl{overflow-x:auto;margin:0 0 1rem}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--line);padding:.45rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--soft)}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--soft) 55%,transparent)}
+hr{border:0;border-top:1px solid var(--line);margin:2rem 0}
+details{border:1px solid var(--line);border-radius:8px;padding:.5rem 1rem;background:var(--soft)}
+summary{cursor:pointer;font-weight:600;color:var(--accent)}
+details[open] summary{margin-bottom:.5rem}
+input[type=checkbox]{margin-right:.4rem}
+li:has(>input[type=checkbox]){list-style:none;margin-left:-1.2rem}
+@media (max-width:600px){body{font-size:15px}h1{font-size:1.5rem}h2{font-size:1.25rem}}
+@media print{.nav button{display:none}details{border:0;background:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="nav"><span class="cur">README</span><a href="01-核心考点详解.html">01 核心考点</a><a href="02-场景与答题技巧.html">02 场景与技巧</a><a href="03-练习题库.html">03 练习题库</a><a href="progress.html">进度</a><a href="review_report.html">审查报告</a><a href="study/D1-智能体架构与编排-详解.html">D1</a><a href="study/D2-工具设计与MCP集成-详解.html">D2</a><a href="study/D3-ClaudeCode配置与工作流-详解.html">D3</a><a href="study/D4-提示工程与结构化输出-详解.html">D4</a><a href="study/D5-上下文管理与可靠性-详解.html">D5</a><button id="t" type="button" aria-label="切换主题">◐ 主题</button></nav>
+<main>
+<h1 id="h1">Claude Certified Architect 认证 · 学习路线图</h1>
+<blockquote>
+<p><strong>目标考试</strong>：Claude Certified Architect – Foundations（考试代码 <strong>CCAR-F</strong>，社区常写作 CCA-F）
+<strong>文档生成日期</strong>：2026-12-19 · 对应官方考纲：<strong>Exam Guide v1.1（2026 年 11 月生效）</strong>
+<strong>版本提示</strong>：2026-12-07 的考试改版只涉及 Associate–Foundations、Developer–Foundations 和 Architect–Professional 三场考试；<strong>Architect–Foundations 不在改版名单内</strong>，当前指南依然有效，现在备考不存在&quot;新旧版切换&quot;风险。（⚠️ 这段改版信息来自社区/二手资料，<strong>Exam Guide 本身没有记载</strong>；以 Guide 的 Document Control 为准：v1.0（2026-07）→ v1.1（2026-11）只改了&quot;注册、证件、支持&quot;三类行政内容，<strong>考试内容未变</strong>。）</p>
+<p><strong>本目录已于 2026-12-21 与官方 Exam Guide v1.1 全文逐条核对，差异与修订记录见 <a href="review_report.html">review_report.md</a>。</strong> 本文件中凡标注「⚠️ 未核实」的条目，官方 Guide 中查不到，请以官方认证页为准。</p>
+</blockquote>
+<hr>
+<h2 id="h2">一、认证概览</h2>
+<div class="tbl"><table><thead><tr>
+<th>项目</th>
+<th>内容</th>
+</tr>
+</thead><tbody><tr>
+<td>认证全称</td>
+<td>Claude Certified Architect – Foundations</td>
+</tr>
+<tr>
+<td>考试代码</td>
+<td>CCAR-F（= CCA-F）</td>
+</tr>
+<tr>
+<td>定位</td>
+<td>验证能否用 Claude API、Agent SDK、Claude Code、MCP 构建<strong>生产级</strong>应用，并做出正确的架构权衡决策</td>
+</tr>
+<tr>
+<td>理想考生</td>
+<td>有 6 个月以上 Claude API / Agent SDK / Claude Code / MCP 实战经验的解决方案架构师（无强制前置要求）</td>
+</tr>
+<tr>
+<td>题量 / 时长</td>
+<td><strong>60 题 / 120 分钟</strong>（约 2 分钟/题，场景型长题干）。<del>含约 135 分钟总在场时间</del> ⚠️ 未核实：Guide 只写了 120 分钟答题时间，签到/NDA 等时间以 Pearson 通知为准</td>
+</tr>
+<tr>
+<td>题型</td>
+<td>单选 + 多选（题干注明 Select TWO/THREE）；<strong>每题都出自一个生产场景</strong></td>
+</tr>
+<tr>
+<td>场景机制</td>
+<td>官方公布 <strong>6 个场景</strong>，每场考试随机抽 <strong>4 个</strong>——场景提前公开是最大的备考优势</td>
+</tr>
+<tr>
+<td>及格线</td>
+<td>量表分 <strong>720 / 1000</strong>（100–1000 量表，标准参照制；≠ 答对 72%）。<strong>合格与否只看总量表分</strong>；各领域正确率仅供参考，<strong>不参与及格判定</strong>（Guide §10）</td>
+</tr>
+<tr>
+<td>费用</td>
+<td><strong>$125</strong>（Guide 确认；合作伙伴折扣体现在结账价）。<del>2026-06-30 起由 $99 上调</del> ⚠️ 未核实，Guide 无此记载</td>
+</tr>
+<tr>
+<td>考试形式</td>
+<td>Pearson VUE：在线监考（OnVUE）和/或线下考场（以项目政策为准）。⚠️ <strong>语言（英语/日语）Guide 未记载，未核实</strong>——报名时在 Pearson 页面确认可选语言</td>
+</tr>
+<tr>
+<td>有效期</td>
+<td>12 个月。续证：到期前在 Partner Academy 完成<strong>免费、非监考（non-proctored）</strong>的评估，须先回顾这一年的变化；<strong>若失效则需重新参加完整考试并支付全额费用</strong>；若考试内容大幅变化，Anthropic 也可能要求重新参加完整考试。（⚠️ &quot;open-book&quot;一词 Guide 未使用）</td>
+</tr>
+<tr>
+<td>重考规则</td>
+<td>首败后 14 天、二败后 30 天、三败后 90 天；滚动 12 个月最多 4 次；<strong>每次重考都要再付费</strong>。限制按单个考试计算</td>
+</tr>
+<tr>
+<td>报名资格</td>
+<td>通过 Anthropic Partner Academy 注册并跳转 Pearson 预约；无强制课程。⚠️ &quot;需 Claude Partner Network 会员/公司邮箱&quot;<strong>Guide 未写</strong>，未核实——报名前在认证页确认是否有此前置条件</td>
+</tr>
+<tr>
+<td>成绩报告</td>
+<td>通过/失败 + 量表分 + 各领域正确率百分比（仅供诊断）</td>
+</tr>
+<tr>
+<td>申诉</td>
+<td>对结果有异议，须在通知日/考试日起 <strong>14 天内</strong>向 Pearson VUE 提交；评分标准与单题内容不可申诉</td>
+</tr>
+</tbody></table></div>
+<h3 id="p">在 Anthropic 认证体系中的位置</h3>
+<blockquote>
+<p>⚠️ 本小节（含 CCAR-P、其他认证代码与改版信息）来自社区/二手资料，<strong>官方 Exam Guide 未涉及，未核实</strong>，仅作背景参考，不影响备考 CCAR-F。</p>
+</blockquote>
+<p>Anthropic 的角色化认证覆盖四种角色（2026-07 扩展）：</p>
+<div class="tbl"><table><thead><tr>
+<th>认证</th>
+<th>代码</th>
+<th>面向</th>
+</tr>
+</thead><tbody><tr>
+<td>Associate – Foundations</td>
+<td>CCAO-F</td>
+<td>非开发者，用 Claude 处理业务工作流</td>
+</tr>
+<tr>
+<td>Developer – Foundations</td>
+<td>CCDV-F</td>
+<td>构建者，偏实现视角</td>
+</tr>
+<tr>
+<td><strong>Architect – Foundations</strong></td>
+<td><strong>CCAR-F</strong></td>
+<td><strong>解决方案架构师：生产决策与权衡（本路线图目标）</strong></td>
+</tr>
+<tr>
+<td>Architect – Professional</td>
+<td>CCAR-P</td>
+<td>企业级设计、治理、评估的高级认证</td>
+</tr>
+</tbody></table></div>
+<blockquote>
+<p><strong>关于 CCAR-P（Architect – Professional）</strong>：$175，2026-12-07 起改版为 70 题（60 计分 + 10 不计分），领域权重向&quot;集成（21%）&quot;和&quot;治理（16%）&quot;倾斜，&quot;利益相关者沟通&quot;从 14% 砍到 7%。新指南不再点名 GDPR/HIPAA 等法规，而是考通过架构控制实现合规（数据驻留、零数据保留、PII 脱敏、审计日志、租户隔离）。它<strong>建议</strong>（但不强制）先有 Foundations 基础。如果你最终目标是 CCAR-P，告诉我，我会把路线图改写成企业治理版。</p>
+</blockquote>
+<blockquote>
+<p>⚠️ <strong>报名前提（未核实）</strong>：二手资料称注册需要 Claude Partner Network 会员身份，但官方 Exam Guide §11 的注册流程只写了&quot;Partner Academy 认证页 → Register → 跳转 Pearson&quot;，<strong>没有提这一前置条件</strong>。建议<strong>第 0 周</strong>先在 <a href="https://anthropic-partners.skilljar.com/claude-certified-architect-foundations-certification" target="_blank" rel="noopener">Partner Academy 认证页</a> 点 Register 试一遍，确认有没有会员/邮箱限制；如有，再申请 <a href="https://claude.com/partners" target="_blank" rel="noopener">Partner Network</a>。登录问题可联系 <a href="mailto:certifications-support@anthropic.com">certifications-support@anthropic.com</a>。</p>
+</blockquote>
+<hr>
+<h2 id="h2">二、考试结构：五大领域与权重</h2>
+<div class="tbl"><table><thead><tr>
+<th>#</th>
+<th>领域</th>
+<th>权重</th>
+<th>约题数</th>
+</tr>
+</thead><tbody><tr>
+<td>D1</td>
+<td>Agentic Architecture &amp; Orchestration（智能体架构与编排）</td>
+<td><strong>27%</strong></td>
+<td>16</td>
+</tr>
+<tr>
+<td>D3</td>
+<td>Claude Code Configuration &amp; Workflows（Claude Code 配置与工作流）</td>
+<td>20%</td>
+<td>12</td>
+</tr>
+<tr>
+<td>D4</td>
+<td>Prompt Engineering &amp; Structured Output（提示工程与结构化输出）</td>
+<td>20%</td>
+<td>12</td>
+</tr>
+<tr>
+<td>D2</td>
+<td>Tool Design &amp; MCP Integration（工具设计与 MCP 集成）</td>
+<td>18%</td>
+<td>11</td>
+</tr>
+<tr>
+<td>D5</td>
+<td>Context Management &amp; Reliability（上下文管理与可靠性）</td>
+<td>15%</td>
+<td>9</td>
+</tr>
+</tbody></table></div>
+<p><strong>策略含义</strong>：D1 + D2 合计 45%——近一半考&quot;智能体 + 工具设计&quot;，这是投入产出比最高的两块。D3/D4 各 20% 次之，D5 权重最小但概念贯穿所有场景（错误处理、升级、人工审核几乎每个场景都会出现）。</p>
+<h3 id="p">明确不考的内容（指南 out of scope，别浪费时间）</h3>
+<p>按官方 Exam Guide §17 的 Out-of-Scope 清单：fine-tuning/自训模型；API 认证、计费、账号管理；特定编程语言/框架的实现细节；MCP 服务器的部署与托管（基础设施、网络、容器编排）；Claude 内部架构/训练/权重；Constitutional AI、RLHF、安全训练方法；embedding 模型与向量数据库实现；computer use；视觉/图像分析；streaming API / SSE；rate limit、配额、API 价格计算；OAuth、API key 轮换等认证协议细节；特定云厂商配置（AWS/GCP/Azure）；性能基准与模型对比；prompt caching 实现细节（只需知道它存在）；token 计数算法与分词细节。</p>
+<hr>
+<h2 id="h2">三、学习路线图</h2>
+<h3 id="h3">⭐ 你的专属计划（2026-12-19 定制：Claude 基础较弱 · 每周 ≤5 小时 · 目标 1–2 个月内考试）</h3>
+<blockquote>
+<p>定制依据：你主要用过 Claude 聊天/网页版，每周可投入 ≤5 小时，目标 1–2 个月内考试。
+官方考纲假定考生有 6 个月以上实战经验，所以你的计划多了一个<strong>基础补课阶段</strong>，并把总长定为 10 周（约 50 小时）。如果学得好，中段可加速切回下面的标准 8 周节奏。</p>
+</blockquote>
+<p><strong>建议考位</strong>：现在就去报名，约 <strong>9–10 周后（2027 年 2 月下旬）</strong> 的考位。先占位不亏：OnVUE 开考前 1 小时都能改期，学得快就提前，学不动就顺延。</p>
+<p><strong>教材使用</strong>：第 3–7 周以 <code>study/</code> 下对应分册为主教材（每册 = 逐条考点详解 + 「📌 官方补充」+ 示意代码 + 陷阱对照 + 必背清单 + 10 道自测题），<code>01-核心考点详解.md</code> 用作考前快速复习摘要；<code>03-练习题库.md</code> 的 24 题与各分册自测题（共 50 题）合计 74 道练习，学完对应章节即做。<strong>官方 Exam Guide §9 的 12 道样题是最接近真题难度的材料，建议第 8 周前做一遍并逐题对照解析</strong>（本目录的自编题难度略低于它们）。</p>
+<div class="tbl"><table><thead><tr>
+<th>周</th>
+<th>主题（每周 ~5 小时）</th>
+<th>产出</th>
+</tr>
+</thead><tbody><tr>
+<td>1</td>
+<td><strong>基础补课① Claude Code 上手</strong>：安装、在真实项目里跑 <code>/init</code> 生成 CLAUDE.md、试 plan mode、建一个自定义命令；看官方免费课 <em>Claude Code in Action</em></td>
+<td>用 Claude Code 完成一个真实小任务</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>基础补课② Claude API 上手</strong>：第一次 API 调用、tool use 与结构化输出演示；看官方免费课 <em>Building with the Claude API</em></td>
+<td>跑通一个&quot;tool use 强制结构化输出&quot;的脚本（API 费用极低，几美元足够）</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>D4 提示工程与结构化输出</strong>（20%）：读 01 文档 D4 章 + 做对应练习</td>
+<td>8–10 道 D4 题 ≥80%</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>D1 智能体架构与编排</strong>（27%，最大权重）：读 01 文档 D1 章；搞懂 agentic loop、<code>stop_reason</code>、hooks</td>
+<td>能口述 agent loop 全流程 + hook 拦截原理</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>D2 工具设计与 MCP 集成</strong>（18%）：读 01 文档 D2 章；重点吃透结构化错误（<code>isError</code>）与工具描述设计</td>
+<td>8–10 道 D2 题 ≥80%</td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong>D3 Claude Code 配置与工作流</strong>（20%）：读 01 文档 D3 章——你第 1 周动过手，这周会很快</td>
+<td>CLAUDE.md 层级/规则作用域/CI 集成全部过关</td>
+</tr>
+<tr>
+<td>7</td>
+<td><strong>D5 上下文管理与可靠性</strong>（15%）+ 场景深挖①（场景 1–3）</td>
+<td>完成升级规则表练习</td>
+</tr>
+<tr>
+<td>8</td>
+<td><strong>场景深挖②</strong>（场景 4–6）+ 官方考纲第 8 节练习 + 官方 §9 样题 12 道 + 03 题库 24 题首测</td>
+<td>错题记入 progress.md 错题本</td>
+</tr>
+<tr>
+<td>9</td>
+<td><strong>限时模考 #1</strong>（60 题/120 分钟，我出题计时）+ 逐题复盘</td>
+<td>≥700 分，定位最弱领域</td>
+</tr>
+<tr>
+<td>10</td>
+<td><strong>补最弱领域 + 限时模考 #2 + 考前清单 → 赴考</strong></td>
+<td>连续两套 ≥750（无领域 &lt;60% 为自设标准，非官方条件）</td>
+</tr>
+</tbody></table></div>
+<p><strong>如果必须 8 周内考完</strong>（不推荐）：把第 1–2 周补课压缩进第 3–4 周（每周 2.5h 补课 + 2.5h 领域学习），第 5–6 周的动手练习降级为&quot;读文档 + 概念讲解&quot;。风险：场景题考的是动手直觉，纯阅读很难识别&quot;虚构功能/参数&quot;这类陷阱选项。</p>
+<p><strong>语言提示（未核实）</strong>：二手资料称考试提供英语和日语两种，但官方 Guide 没有语言条目。报名时在 Pearson 页面确认可选语言；若有日语卷且你更熟日语，建议选日语卷。</p>
+<p><strong>本周三件事（合计 ≤5 小时）</strong>：</p>
+<ol>
+<li>☐ 在 Partner Academy 认证页点 Register，确认注册前置条件、可选语言、考位（约 30 分钟）→ <a href="https://anthropic-partners.skilljar.com/claude-certified-architect-foundations-certification" target="_blank" rel="noopener">认证页</a></li>
+<li>☐ 下载官方考纲 PDF，读第 1–2 节 + 样题（约 1 小时）→ <a href="https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946250/Claude_Certified_Architect_-_Foundations_Exam_Guide.pdf" target="_blank" rel="noopener">考纲 PDF</a></li>
+<li>☐ 安装 Claude Code 并完成第一个任务（2–3 小时）→ 对我说「教我装 Claude Code」，我一步步带你</li>
+</ol>
+<h3 id="h3">标准 8 周计划（每周 6–8 小时；若你的进度超预期，可切换到此节奏）</h3>
+<h3 id="h3">第 0 周 · 启动（1–2 小时，本周内完成）</h3>
+<ul>
+<li><input disabled="" type="checkbox"> 在 Partner Academy 点 Register，确认注册前置条件（是否需要 Partner Network 会员——Guide 未写）</li>
+<li><input disabled="" type="checkbox"> 下载官方考纲 PDF（42 页，链接见下方资源区），通读第 1–2 节和样题</li>
+<li><input disabled="" type="checkbox"> 在 <a href="https://anthropic-partners.skilljar.com/page/partner-certifications" target="_blank" rel="noopener">Partner Academy</a> 注册考试（可先约 4–6 周后的考位，留足学习期；OnVUE 开考前 1 小时可改期/取消，线下考场需提前 48 小时）</li>
+<li><input disabled="" type="checkbox"> 自测诊断：告诉我你的背景（用过哪些：Claude Code / API / Agent SDK / MCP），我帮你评估起点和计划调整</li>
+</ul>
+<h3 id="h3">第 1 周 · 全局打底 + D4 提示工程与结构化输出（20%）</h3>
+<p><strong>为什么先学 D4</strong>：它是其他所有领域的基础——结构化输出是智能体可靠性的根基，场景 5/6 直接以它为核心。</p>
+<ul>
+<li>学习 <a href="01-核心考点详解.html">01-核心考点详解.md</a> 的 D4 部分</li>
+<li>官方免费课（<a href="https://academy.claude.com/" target="_blank" rel="noopener">Claude Academy</a> / Partner Academy 备考课）：<em>Building with the Claude API</em></li>
+<li>动手：写一个带 JSON Schema 的抽取提示，用 tool use 强制结构化输出；设计&quot;缺失字段 → nullable + 理由&quot;的规则</li>
+</ul>
+<h3 id="h3">第 2 周 · D1 智能体架构与编排（27%，最大权重）</h3>
+<ul>
+<li>学习 D4 之外最重的 D1：agentic loop、<code>stop_reason</code>（<code>tool_use</code> vs <code>end_turn</code>）、coordinator/subagent 模式、Task 工具派生子智能体、hooks 拦截、会话状态/恢复/fork</li>
+<li><strong>核心心态</strong>：提示词是概率性的，<strong>必须永远成立的规则要用代码保证</strong>（hooks、窄工具、校验层）——这是贯穿全卷的命题</li>
+<li>动手：用 Agent SDK 写一个完整 agentic loop（正确终止于 <code>end_turn</code>）；给循环加 max-iterations 保险丝</li>
+</ul>
+<h3 id="p">第 3 周 · D2 工具设计与 MCP 集成（18%）</h3>
+<ul>
+<li>工具描述即提示词（何时用/不用/输入含义）；MCP <code>isError</code> 结构化错误；工具在智能体间的分布（每个智能体拿少而精的工具）；<code>.mcp.json</code> 与环境变量展开；内置工具（Read/Write/Edit/Bash/Grep/Glob）选型</li>
+<li>动手：写一个返回结构化错误的 MCP 工具（失败时说明缺什么、调用方下一步该做什么）；配置一个 <code>.mcp.json</code> 用环境变量注入密钥</li>
+</ul>
+<h3 id="h3">第 4 周 · D3 Claude Code 配置与工作流（20%）</h3>
+<ul>
+<li>CLAUDE.md 层级（user / project / 子目录）；<code>.claude/rules/</code> + YAML frontmatter 路径作用域；<code>.claude/commands/</code> 与 <code>.claude/skills/</code>（SKILL.md frontmatter：<code>context: fork</code>、<code>allowed-tools</code>、<code>argument-hint</code>）；plan mode vs 直接执行；CI 集成（<code>-p/--print</code>、<code>--output-format json</code>、<code>--json-schema</code>）</li>
+<li>动手：给你自己的一个真实项目配置 CLAUDE.md 层级 + 一条路径作用域规则 + 一个自定义命令</li>
+</ul>
+<h3 id="h3">第 5 周 · D5 上下文管理与可靠性（15%）</h3>
+<ul>
+<li>长会话事实丢失与&quot;中间丢失&quot;效应；scratchpad 文件与结构化状态摘要；升级触发器（<strong>基于规则，不基于情绪/自信度</strong>）；多智能体错误传播（失败不得伪装成空成功）；人工审核工作流与置信度校准；信息溯源</li>
+<li>动手：给第 2 周的 agent loop 加&quot;失败显式上报 + 升级摘要&quot;机制</li>
+</ul>
+<h3 id="h3">第 6 周 · 六大场景深挖 + 考纲练习</h3>
+<ul>
+<li>逐场景推演（见 <a href="02-场景与答题技巧.html">02-场景与答题技巧.md</a>）：每个场景预判&quot;会考什么、陷阱是什么&quot;</li>
+<li>完成官方考纲第 8 节的准备练习（build 类练习）</li>
+<li>用 <a href="03-练习题库.html">03-练习题库.md</a> 做第一轮自测，记录错题模式</li>
+</ul>
+<h3 id="h3">第 7 周 · 限时模考 ×2</h3>
+<ul>
+<li>完整模拟：60 题 / 120 分钟（可以让我分批出题计时）</li>
+<li>每套之后逐题复盘——<strong>包括做对的题</strong>（确认是会的还是蒙的）</li>
+<li>统计 13 种错误答案模式各命中几次，找出你的系统性弱点</li>
+</ul>
+<h3 id="h3">第 8 周 · 补漏 + 收官</h3>
+<ul>
+<li>针对最弱的 2 个领域重做专项（回读 01 文档对应章节 + 再测一轮）</li>
+<li>最后一套模考；模考稳定 ≥ 750 且各领域 ≥ 60% 即可安心赴考</li>
+<li>考前 48 小时：只看 cheat sheet 级材料（02 文档的模式表 + 01 文档的陷阱清单），不做新题</li>
+</ul>
+<h3 id="h3">压缩版：4 周速成（每周 10–15 小时，适合有实战经验者）</h3>
+<div class="tbl"><table><thead><tr>
+<th>周</th>
+<th>重点</th>
+</tr>
+</thead><tbody><tr>
+<td>1</td>
+<td>通读官方考纲两遍（含样题）+ 三门官方免费课 + D1/D4 核心概念</td>
+</tr>
+<tr>
+<td>2</td>
+<td>动手做考纲第 8 节全部练习：agent loop、MCP 工具、Claude Code 项目配置、校验-重试抽取管线</td>
+</tr>
+<tr>
+<td>3</td>
+<td>限时模考（60 题/120 分钟）×2 + 逐题复盘 + 错题模式归类</td>
+</tr>
+<tr>
+<td>4</td>
+<td>补最弱两个领域 + 最后一套模考 + 休息</td>
+</tr>
+</tbody></table></div>
+<hr>
+<h2 id="h2">四、里程碑与自测标准</h2>
+<div class="tbl"><table><thead><tr>
+<th>检查点</th>
+<th>达标线</th>
+</tr>
+</thead><tbody><tr>
+<td>每个领域学完</td>
+<td>该领域分册自测（10 题）+ 03 题库对应题，正确率 ≥ 80%</td>
+</tr>
+<tr>
+<td>第 6 周末</td>
+<td>13 种错误答案模式（⚠️ 社区整理，非官方；见 02 文档）能在 10 秒内识别并套用到题目上；官方 Exam Guide §9 的 12 道样题至少做过一遍并读完解析</td>
+</tr>
+<tr>
+<td>第 7 周末</td>
+<td>连续两套模考 ≥ 750 量表分。&quot;无单一领域 &lt; 60%&quot;是<strong>自设的稳健性标准</strong>，不是官方合格条件（官方只看总量表分，各领域百分比仅供诊断）</td>
+</tr>
+<tr>
+<td>考前</td>
+<td>能用&quot;五步法&quot;（见 02 文档）在 2 分钟内处理任何一道题</td>
+</tr>
+</tbody></table></div>
+<hr>
+<h2 id="h2">五、资源清单</h2>
+<h3 id="h3">官方（权威，以它们为准）</h3>
+<ul>
+<li><a href="https://anthropic-partners.skilljar.com/claude-certified-architect-foundations-certification" target="_blank" rel="noopener">CCAR-F 官方认证页（报名/考纲/FAQ）</a></li>
+<li><a href="https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946250/Claude_Certified_Architect_-_Foundations_Exam_Guide.pdf" target="_blank" rel="noopener">官方考纲 PDF v1.1（42 页，含场景、30 条任务陈述、练习、技术附录、样题）</a></li>
+<li><a href="https://anthropic-partners.skilljar.com/page/claude-certified-architect-foundations-prep-courses" target="_blank" rel="noopener">Architect–Foundations 免费备考课</a></li>
+<li><a href="https://anthropic-partners.skilljar.com/page/partner-certifications" target="_blank" rel="noopener">Partner Academy 认证总页</a> · <a href="https://anthropic-partners.skilljar.com/page/faq-certifications" target="_blank" rel="noopener">认证 FAQ</a> · <a href="https://anthropic-partners.skilljar.com/page/policies-certifications" target="_blank" rel="noopener">考试政策</a></li>
+<li><a href="https://www.pearsonvue.com/us/en/anthropic.html" target="_blank" rel="noopener">Pearson VUE – Anthropic 考试页</a>（约考与考试日要求）</li>
+<li><a href="https://academy.claude.com/" target="_blank" rel="noopener">Claude Academy</a>（免费课：<em>Building with the Claude API</em>、<em>Introduction to Model Context Protocol</em>、<em>Claude Code in Action</em>）</li>
+<li>技术文档：<a href="https://platform.claude.com/docs/en/home" target="_blank" rel="noopener">Platform Docs</a> · <a href="https://code.claude.com/docs/en/overview" target="_blank" rel="noopener">Claude Code Docs</a> · <a href="https://platform.claude.com/cookbook/" target="_blank" rel="noopener">Cookbooks</a></li>
+</ul>
+<h3 id="h3">社区（非官方，辅助参考）</h3>
+<ul>
+<li><a href="https://github.com/Amey-Thakur/CLAUDE-CERTIFICATIONS" target="_blank" rel="noopener">Amey-Thakur/CLAUDE-CERTIFICATIONS</a>：CCAR-F 学习页、50 道练习题、3 套模拟卷、在线 60 题考试模拟器、作弊单（cheat sheet）</li>
+<li><a href="https://github.com/ilouhmam2/ccar-f-claude-certified-architect-study-guide" target="_blank" rel="noopener">ilouhmam2/ccar-f-claude-certified-architect-study-guide</a>：五领域/六场景/30 任务陈述/13 种错误答案模式总结 + 免费 Pocket Guide</li>
+<li><a href="https://raywang.ai/en/tutorials/claude-exams/exam-changes-december-7-2026" target="_blank" rel="noopener">raywang.ai 考试指南</a>：改版对照（主要覆盖 CCAR-P 等改版考试）</li>
+</ul>
+<hr>
+<h2 id="h2">六、这个文件夹怎么用</h2>
+<div class="tbl"><table><thead><tr>
+<th>文件</th>
+<th>用途</th>
+</tr>
+</thead><tbody><tr>
+<td><code>README.md</code>（本文件）</td>
+<td>总路线图：考什么、怎么学、学到什么程度算够</td>
+</tr>
+<tr>
+<td><code>01-核心考点详解.md</code></td>
+<td>五大领域考点<strong>快速复习摘要</strong>（考前回顾用；日常学习以分册为主）</td>
+</tr>
+<tr>
+<td><code>02-场景与答题技巧.md</code></td>
+<td>六大场景推演 + 13 种错误答案模式（社区整理，非官方）+ 五步法 + 考场策略</td>
+</tr>
+<tr>
+<td><code>03-练习题库.md</code></td>
+<td>24 道原创练习题（含答案解析与 task statement 标注），难度向官方样题靠拢</td>
+</tr>
+<tr>
+<td><code>progress.md</code></td>
+<td>学习进度追踪 + 模考记录 + 错题本模板</td>
+</tr>
+<tr>
+<td><code>review_report.md</code></td>
+<td>与官方 Exam Guide v1.1 的对照审查报告 + 修订记录</td>
+</tr>
+<tr>
+<td><code>study/D1–D5-*.md</code></td>
+<td><strong>五大领域分册详解（第 3–7 周主教材）</strong>：逐条任务陈述展开 + 「📌 官方补充」+ 示意代码/配置 + 考点陷阱 + 必背清单 + 每册 10 道自测题（含答案解析）</td>
+</tr>
+</tbody></table></div>
+<h2 id="h2">七、我能怎么辅助你学习</h2>
+<p>随时对我说：</p>
+<ul>
+<li><strong>「开始第 N 周」</strong> → 我带你过该周内容，布置练习并检查</li>
+<li><strong>「考我 D1/D2/D3/D4/D5」</strong> → 我按该领域权重出场景题（含多选），逐题判分、讲解、记入错题本</li>
+<li><strong>「来一套模拟考」</strong> → 我分批出 60 题限时模拟，最后按领域出分报告</li>
+<li><strong>「讲讲 ×××」</strong> → 概念讲解（如 stop_reason、PreToolUse hook、CLAUDE.md 层级、isError……）</li>
+<li><strong>「帮我做动手练习」</strong> → 我陪你搭 agent loop、MCP 服务器、Claude Code 配置等 lab</li>
+<li><strong>「设置每日学习提醒」</strong> → 可以给你建定时任务，每天推送当日学习内容与测验（需要你明确说要）</li>
+</ul>
+<hr>
+<h2 id="h2">八、考前 48 小时清单</h2>
+<ul>
+<li><input disabled="" type="checkbox"> <strong>证件</strong>：携带有效、未过期的政府颁发带照片证件，<strong>证件姓名须与注册姓名完全一致</strong>（Guide §12）。姓名只能自行修改一次，确认档案后锁定；线下考场的修改每天同步一次，至少提前 24 小时改，OnVUE 近实时同步。有疑问发邮件 <a href="mailto:certifications-support@anthropic.com">certifications-support@anthropic.com</a></li>
+<li><input disabled="" type="checkbox"> <strong>无障碍/特殊安排</strong>：必须由 Pearson VUE <strong>批准后</strong>才能预约，批准前不要订考位</li>
+<li><input disabled="" type="checkbox"> 知晓考前会弹出<strong>保密协议（NDA）</strong>，不接受则考试终止且不退款；考试内容不得外传</li>
+<li><input disabled="" type="checkbox"> 确认改期/取消截止：OnVUE 开考前 1 小时、考场开考前 48 小时，之后改期会没收考费；迟到/缺考同样没收并需重新报名</li>
+<li><input disabled="" type="checkbox"> 确认考试形式（OnVUE 在线监考需安静房间、有效证件、桌面清理，全程在摄像头视野内；线下考场提前查路线）。手机、智能手表/眼镜、耳机、学习资料均禁止</li>
+<li><input disabled="" type="checkbox"> 重读 02 文档的&quot;13 种错误答案模式&quot;和&quot;五步法&quot;</li>
+<li><input disabled="" type="checkbox"> 重读 01 文档各领域&quot;常见陷阱&quot;小节</li>
+<li><input disabled="" type="checkbox"> 检查网络/设备（OnVUE）或证件/路线（考场）</li>
+<li><input disabled="" type="checkbox"> 考场策略演练：60 题 / 120 分钟，第一遍每题约 1.5 分钟（≈90 分钟），标记难题跳过，留 25–30 分钟复查</li>
+<li><input disabled="" type="checkbox"> 考后：成绩报告含总量表分与各领域百分比；<strong>认证有效期 12 个月</strong>，到期前完成免费续证评估，失效则需重考并付全额费用</li>
+<li><input disabled="" type="checkbox"> 早睡。模考已达标的话，信心比新题重要</li>
+</ul>
+
+</main>
+</div>
+<script>
+(function(){var r=document.documentElement,b=document.getElementById('t');
+try{var s=localStorage.getItem('ccar-theme');if(s)r.setAttribute('data-theme',s)}catch(e){}
+b.addEventListener('click',function(){var d=r.getAttribute('data-theme');
+var cur=d||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
+var n=cur==='dark'?'light':'dark';r.setAttribute('data-theme',n);
+try{localStorage.setItem('ccar-theme',n)}catch(e){}})})();
+</script>
+</body>
+</html>

@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>D4 详解 · Prompt Engineering &amp; Structured Output（提示工程与结构化输出）</title>
+<style>
+:root{--bg:#fff;--fg:#1f2328;--muted:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--accent:#0969da;--quote:#eaf2fb;--code:#eff1f3}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1117;--fg:#e6edf3;--muted:#9198a1;--line:#3d444d;--soft:#151b23;--accent:#4493f8;--quote:#14233a;--code:#262c36}}
+:root[data-theme="dark"]{--bg:#0d1117;--fg:#e6edf3;--muted:#9198a1;--line:#3d444d;--soft:#151b23;--accent:#4493f8;--quote:#14233a;--code:#262c36}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.75 -apple-system,BlinkMacSystemFont,"Hiragino Sans","PingFang SC","Noto Sans CJK SC","Segoe UI",sans-serif}
+.wrap{max-width:60rem;margin:0 auto;padding:1.5rem 16px 4rem}
+.nav{display:flex;flex-wrap:wrap;gap:.4rem .9rem;align-items:center;padding:.6rem 0 1rem;border-bottom:1px solid var(--line);margin-bottom:1.5rem;font-size:.9rem}
+.nav a{color:var(--accent);text-decoration:none}.nav a:hover{text-decoration:underline}
+.nav .cur{font-weight:700;color:var(--fg)}
+.nav button{margin-left:auto;background:var(--soft);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:.25rem .7rem;cursor:pointer;font:inherit}
+h1,h2,h3,h4{line-height:1.35;margin:2rem 0 .8rem;scroll-margin-top:1rem}
+h1{font-size:1.9rem;border-bottom:1px solid var(--line);padding-bottom:.4rem;margin-top:.5rem}
+h2{font-size:1.45rem;border-bottom:1px solid var(--line);padding-bottom:.3rem}
+h3{font-size:1.2rem}h4{font-size:1.05rem}
+a{color:var(--accent)}
+p,ul,ol,blockquote,table,pre,details{margin:0 0 1rem}
+li{margin:.2rem 0}
+blockquote{margin-left:0;padding:.6rem 1rem;background:var(--quote);border-left:4px solid var(--accent);border-radius:0 6px 6px 0;color:var(--fg)}
+blockquote p:last-child{margin-bottom:0}
+code{background:var(--code);padding:.15em .4em;border-radius:5px;font:.88em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+pre{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:1rem;overflow-x:auto;line-height:1.5}
+pre code{background:none;padding:0;font-size:.85rem}
+.tbl{overflow-x:auto;margin:0 0 1rem}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--line);padding:.45rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--soft)}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--soft) 55%,transparent)}
+hr{border:0;border-top:1px solid var(--line);margin:2rem 0}
+details{border:1px solid var(--line);border-radius:8px;padding:.5rem 1rem;background:var(--soft)}
+summary{cursor:pointer;font-weight:600;color:var(--accent)}
+details[open] summary{margin-bottom:.5rem}
+input[type=checkbox]{margin-right:.4rem}
+li:has(>input[type=checkbox]){list-style:none;margin-left:-1.2rem}
+@media (max-width:600px){body{font-size:15px}h1{font-size:1.5rem}h2{font-size:1.25rem}}
+@media print{.nav button{display:none}details{border:0;background:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="nav"><a href="../README.html">README</a><a href="../01-核心考点详解.html">01 核心考点</a><a href="../02-场景与答题技巧.html">02 场景与技巧</a><a href="../03-练习题库.html">03 练习题库</a><a href="../progress.html">进度</a><a href="../review_report.html">审查报告</a><a href="../study/D1-智能体架构与编排-详解.html">D1</a><a href="../study/D2-工具设计与MCP集成-详解.html">D2</a><a href="../study/D3-ClaudeCode配置与工作流-详解.html">D3</a><span class="cur">D4</span><a href="../study/D5-上下文管理与可靠性-详解.html">D5</a><button id="t" type="button" aria-label="切换主题">◐ 主题</button></nav>
+<main>
+<h1 id="p-p-p-p">D4 详解 · Prompt Engineering &amp; Structured Output（提示工程与结构化输出）</h1>
+<blockquote>
+<p><strong>权重 20% · 约 12 题</strong>
+<strong>主考场景</strong>：场景 6（结构化数据抽取）、场景 5（CI 审查）
+<strong>前置</strong>：第 2 周基础补课（调过 API、见过 tool use）。本领域是全卷的地基——D1 的可靠性、D5 的校验升级都建在这上面，学透它后面会轻松很多。
+<strong>修订说明</strong>：本册已对照官方 Exam Guide v1.1 的 Domain 4（任务陈述 4.1–4.6）及样题 Q11/Q12 补充。标有「📌 官方补充」的小节直接来自官方指南；其余为本资料的归纳，标注为&quot;推论&quot;的部分官方没有明说。</p>
+</blockquote>
+<hr>
+<h2 id="h2">0. 本领域总览</h2>
+<p><strong>考什么</strong>：怎么让模型<strong>稳定、可靠</strong>地输出你要的东西——明确标准、few-shot、schema 强制、校验重试、批处理、多实例审查。</p>
+<p><strong>核心思维</strong>：<strong>别指望模型&quot;自觉&quot;，要靠结构和校验。</strong> 提示词负责&quot;说清楚&quot;，schema 负责&quot;卡得住结构&quot;，校验循环负责&quot;兜得住语义&quot;。</p>
+<p><strong>题型特征</strong>：本领域错误答案集中在模式 <strong>1（更大模型）、2（说得更大声）、7（盲重试）、11（解析文本）、12（投票取共识）</strong>。另外注意两类官方高频考法：<strong>代码审查的误报控制</strong>（4.1/4.2/4.6）和<strong>&quot;strict schema 也防不住语义错误&quot;</strong>（4.3/4.4）。</p>
+<hr>
+<h2 id="h2">4.1 设计带明确标准的提示词（任务陈述 4.1）</h2>
+<h3 id="h3">模糊 vs 明确对照（抽取场景）</h3>
+<div class="tbl"><table><thead><tr>
+<th>模糊（无效）</th>
+<th>明确（有效）</th>
+</tr>
+</thead><tbody><tr>
+<td>&quot;请准确提取发票信息&quot;</td>
+<td>&quot;提取以下字段：总额（数字，两位小数）、开票日期（ISO 8601）、供应商（字符串）。字段在文档中缺失时，该字段返回 null 并在 notes 说明原因；禁止猜测&quot;</td>
+</tr>
+<tr>
+<td>&quot;写一个好的摘要&quot;</td>
+<td>&quot;摘要不超过 3 句；必须包含：结论、关键证据、建议行动；不得添加原文没有的信息&quot;</td>
+</tr>
+</tbody></table></div>
+<h3 id="h3">字段级四问（抽取场景：每个输出字段都要检查）</h3>
+<ol>
+<li><strong>类型和格式</strong>是什么？</li>
+<li><strong>有效值/范围</strong>是什么？</li>
+<li><strong>缺失时</strong>怎么办？</li>
+<li><strong>歧义时</strong>怎么办？</li>
+</ol>
+<h3 id="h3">📌 官方补充（Exam Guide v1.1）：代码审查中的&quot;明确标准 vs 降低误报&quot;</h3>
+<p>官方 4.1 的标题就是&quot;用明确标准提升精确度、<strong>降低误报</strong>&quot;，主战场是 CI 代码审查（场景 5）。</p>
+<div class="tbl"><table><thead><tr>
+<th>做法</th>
+<th>评价</th>
+</tr>
+</thead><tbody><tr>
+<td>&quot;检查注释是否准确&quot;</td>
+<td>✗ 模糊</td>
+</tr>
+<tr>
+<td>&quot;仅当注释所述行为与代码实际行为<strong>矛盾</strong>时才指出&quot;</td>
+<td>✓ 明确的类别化标准</td>
+</tr>
+<tr>
+<td>&quot;保守一点&quot;&quot;只报告高置信度的问题&quot;</td>
+<td>✗ 官方明确：这类笼统指令<strong>不能</strong>提升精确度（模型自评置信度并不可靠，且没有说清&quot;什么算问题&quot;）</td>
+</tr>
+<tr>
+<td>列出<strong>要报告</strong>的类别（bug、安全）与<strong>要跳过</strong>的类别（轻微风格、本地惯用写法）</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>为每个严重度等级写<strong>带具体代码示例</strong>的判定标准</td>
+<td>✓ 让严重度分类一致</td>
+</tr>
+<tr>
+<td>某类别误报率特别高 → <strong>暂时关闭</strong>该类别，边改提示边恢复开发者信任</td>
+<td>✓</td>
+</tr>
+</tbody></table></div>
+<p><strong>为什么要关掉高误报类别</strong>：官方指出，高误报的类别会拖垮开发者对<strong>准确类别</strong>的信任——开发者一旦习惯性忽略评论，真问题也会被一起忽略。</p>
+<h3 id="h3">考点拆解</h3>
+<p>&quot;输出不稳定/不合要求&quot; → 先检查提示词有没有明确标准；&quot;加大强调/大写&quot;（模式 2）、&quot;请保守/只报告高置信度&quot;（笼统指令、模式 3 变体）是常见错误选项。</p>
+<h3 id="h3">记忆点</h3>
+<blockquote>
+<p><strong>明确标准 = 字段级四问（抽取）+ 报告/跳过的类别清单与带示例的严重度标准（审查）；&quot;保守点&quot;不是标准。</strong></p>
+</blockquote>
+<hr>
+<h2 id="h2">4.2 Few-shot 提示提升一致性（任务陈述 4.2）</h2>
+<h3 id="h3">是什么</h3>
+<p>在提示里给少量完整的&quot;输入 → 期望输出&quot;示例，模型模仿示例中的格式与判断。</p>
+<h3 id="h3">要点</h3>
+<ol>
+<li><strong>示例要覆盖边界情况</strong>，不只是理想情况：缺失字段、格式异常、兜底类别</li>
+<li>示例要展示<strong>你想要的行为</strong>（包括&quot;缺失数据时怎么处理&quot;）</li>
+<li>格式一致性问题上，few-shot 往往比冗长的规则描述更有效</li>
+</ol>
+<h3 id="h3">📌 官方补充（Exam Guide v1.1）</h3>
+<ul>
+<li><strong>数量</strong>：官方写的是 <strong>2–4 个</strong>针对<strong>模糊场景</strong>的示例，而不是越多越好（样题 Q2 里&quot;5–8 个示例&quot;并不是对&quot;描述太简略&quot;这个根因的第一步修复）。</li>
+<li><strong>示例要展示&quot;为什么选这个&quot;</strong>：给出推理，说明为何在几个看似合理的选项中选了这一个，模型才能把判断<strong>泛化到新模式</strong>，而不是只匹配预设案例。</li>
+<li><strong>示范输出格式</strong>：如审查发现的&quot;位置 / 问题 / 严重度 / 建议修复&quot;四要素，一致性明显提高。</li>
+<li><strong>降低误报</strong>：同时给出<strong>可接受的代码写法</strong>与<strong>真正的问题</strong>，让模型学会区分（而不是一律报）。</li>
+<li><strong>应对多样的文档结构</strong>：如内联引用 vs 参考文献列表、方法论章节 vs 散落在正文的方法描述；多样示例能改善抽取，也能解决&quot;必填字段抽出来是空/null&quot;的问题。</li>
+<li><strong>减少幻觉</strong>：对非正式计量单位、版式各异的文档，few-shot 能减少编造。</li>
+</ul>
+<h3 id="h3">考点拆解</h3>
+<p>经典题：抽取结果格式漂移/编造缺失值 → few-shot（覆盖边界）+ 明确缺失规则。陷阱：强调（模式 2）、更大模型（模式 1）。注意区分：<strong>判断边界不清</strong>（如升级时机、工具选择）→ 明确标准 + few-shot；<strong>必须保证的顺序/合规</strong> → 代码层（见 D1），few-shot 只是提高概率。</p>
+<h3 id="h3">记忆点</h3>
+<blockquote>
+<p><strong>Few-shot：2–4 个、覆盖边界/模糊情形、带&quot;为什么&quot;的推理，不只覆盖 happy path。</strong></p>
+</blockquote>
+<hr>
+<h2 id="h2">4.3 用 Tool Use + JSON Schema 强制结构化输出（任务陈述 4.3）</h2>
+<h3 id="h3">为什么不能&quot;请输出 JSON&quot;</h3>
+<p>自由文本输出 JSON 有三个通病：多余废话、格式漂移、字段编造。<strong>可靠路径：把输出定义成工具的参数，让模型&quot;调用工具&quot;来完成输出。</strong></p>
+<h3 id="h3">机制四步</h3>
+<ol>
+<li>定义一个工具，其 <code>input_schema</code> 就是你的 JSON Schema</li>
+<li>用 <code>tool_choice</code> 控制模型是否/调用哪个工具</li>
+<li>Schema 约束 + 校验（strict 模式可消除<strong>语法</strong>层面的错误）</li>
+<li>工具的输入参数就是结构化结果</li>
+</ol>
+<h3 id="h3">📌 官方补充 1：<code>tool_choice</code> 三种取值（必考）</h3>
+<div class="tbl"><table><thead><tr>
+<th>取值</th>
+<th>行为</th>
+<th>典型用法</th>
+</tr>
+</thead><tbody><tr>
+<td><code>&quot;auto&quot;</code></td>
+<td>模型<strong>可以</strong>直接回文字而不调用工具</td>
+<td>普通对话式智能体</td>
+</tr>
+<tr>
+<td><code>&quot;any&quot;</code></td>
+<td>模型<strong>必须</strong>调用某个工具，但自己选哪个</td>
+<td><strong>文档类型未知、有多个抽取 schema</strong> 时，保证一定拿到结构化输出</td>
+</tr>
+<tr>
+<td>强制 <code>{&quot;type&quot;: &quot;tool&quot;, &quot;name&quot;: &quot;extract_metadata&quot;}</code></td>
+<td>模型<strong>必须</strong>调用指定工具</td>
+<td>让某个抽取<strong>先于</strong>后续富化步骤执行，再在后续轮次处理后面的步骤</td>
+</tr>
+</tbody></table></div>
+<h3 id="h3">📌 官方补充 2：strict 能消除语法错误，<strong>不能</strong>消除语义错误</h3>
+<ul>
+<li>tool use + strict JSON schema：<strong>消除 JSON 语法/结构错误</strong>（缺括号、类型不符等）</li>
+<li>但<strong>不能防止语义错误</strong>：例如<strong>明细行之和 ≠ 总额</strong>、<strong>值填进了错误的字段</strong></li>
+<li>所以 schema 之外还需要<strong>语义校验</strong>（见 4.4 的 <code>calculated_total</code> vs <code>stated_total</code>）</li>
+</ul>
+<h3 id="h3">Schema 设计考点（高频）</h3>
+<div class="tbl"><table><thead><tr>
+<th>设计点</th>
+<th>正确做法</th>
+</tr>
+</thead><tbody><tr>
+<td>required vs optional</td>
+<td>真正必需的字段才 required；来源文档可能没有的字段设 optional + <strong>nullable</strong>——否则模型为了满足 required 会<strong>编造</strong>值（官方原话：prevent fabricating values to satisfy required fields）</td>
+</tr>
+<tr>
+<td>缺失值</td>
+<td><strong>nullable（null）</strong>，不要用空字符串/0/&quot;N/A&quot; 冒充</td>
+</tr>
+<tr>
+<td>枚举值</td>
+<td><code>enum</code> + <strong>&quot;other+detail&quot; 模式</strong>：enum 列常见值 + 单独 detail 字段接住&quot;其他&quot;的具体情况；再加 <strong><code>&quot;unclear&quot;</code></strong> 取值表示来源本身含糊，避免强迫模型在相近类别里二选一</td>
+</tr>
+<tr>
+<td>数字</td>
+<td>类型 number + 范围说明；不接受&quot;大约一百&quot;</td>
+</tr>
+<tr>
+<td>格式不一致的来源</td>
+<td>在提示中与 strict schema <strong>并用格式规范化规则</strong>（如日期统一 ISO 8601、金额去千分位）</td>
+</tr>
+</tbody></table></div>
+<h3 id="h3">&quot;other+detail&quot; 示例</h3>
+<pre><code class="language-json">{
+  &quot;category&quot;: {
+    &quot;type&quot;: &quot;string&quot;,
+    &quot;enum&quot;: [&quot;refund&quot;, &quot;exchange&quot;, &quot;complaint&quot;, &quot;unclear&quot;, &quot;other&quot;]
+  },
+  &quot;category_detail&quot;: {
+    &quot;type&quot;: [&quot;string&quot;, &quot;null&quot;],
+    &quot;description&quot;: &quot;当 category=other 时，在此填写具体类型；否则为 null&quot;
+  }
+}
+</code></pre>
+<h3 id="h3">考点陷阱</h3>
+<ul>
+<li>&quot;让模型输出 JSON，然后正则提取&quot;（模式 11：解析文本）</li>
+<li>&quot;让它按方便的格式输出就行&quot;（与明确标准背道而驰）</li>
+<li>&quot;上了 strict schema，所以抽取值一定正确&quot;（只保证结构，不保证语义）</li>
+</ul>
+<h3 id="h3">记忆点</h3>
+<blockquote>
+<p><strong>结构化输出 = 工具参数，不是正文；<code>any</code> 保证&quot;一定调工具&quot;，强制保证&quot;先调这个&quot;；strict 管语法不管语义；缺失给 null，兜底用 other+detail、含糊用 unclear。</strong></p>
+</blockquote>
+<hr>
+<h2 id="h2">4.4 校验、重试与反馈循环（任务陈述 4.4）</h2>
+<h3 id="h3">标准管线</h3>
+<pre><code>模型输出（工具参数）
+  → 校验器验证（Pydantic / JSON Schema，含语义校验）
+  → 通过 → 落库 / 交下游
+  → 失败 → 追加请求：原始文档 + 失败的抽取结果 + 具体校验错误 → 重试（限次，如 3 次）
+  → 超限仍失败 → 升级人工（不假装成功）
+</code></pre>
+<h3 id="h3">两个关键判断</h3>
+<ol>
+<li><strong>反馈什么</strong>：官方写明重试请求要包含<strong>原始文档、上一次失败的抽取、具体的校验错误</strong>（如&quot;<code>total_amount</code> 是字符串 &#39;1,234.00&#39;，应为数字 1234.00&quot;；&quot;<code>invoice_date</code> 缺失，请补齐或返回 null 并说明原因&quot;）——不是&quot;再试一次&quot;，也不是只给错误而不给文档</li>
+<li><strong>什么错误可重试</strong>：格式错误/结构错误 → 可修复，重试有效；<strong>所需信息根本不在源文档里</strong>（例如只存在于未提供的外部文档）→ 重试无用（模式 7），直接走 null + notes/人工</li>
+</ol>
+<h3 id="h3">📌 官方补充（Exam Guide v1.1）</h3>
+<ul>
+<li><strong>两类错误要分开</strong>：<strong>schema 语法错误</strong>（tool use + strict 已消除）vs <strong>语义校验错误</strong>（数值不加总、值放错字段）——后者需要你自己写校验</li>
+<li><strong>自我校验设计</strong>：让模型同时抽取 <code>calculated_total</code>（按明细算出的合计）与 <code>stated_total</code>（文档上写的总额），不一致即标记差异；对来源数据本身自相矛盾的情形加 <code>conflict_detected</code> 布尔字段</li>
+<li><strong><code>detected_pattern</code> 字段</strong>：在结构化审查发现中记录&quot;触发该发现的代码构造/模式&quot;，开发者<strong>驳回</strong>某条发现时，就能系统分析<strong>哪些模式总在被驳回</strong>（即误报来源），反过来改进 4.1 的审查标准</li>
+</ul>
+<h3 id="h3">考点拆解</h3>
+<p>&quot;抽取管线设计&quot;题：正确选项通常包含&quot;校验 + 带文档与具体错误的反馈 + 限次重试 + 超限升级&quot;。错误选项：无限盲重试、失败后静默跳过（模式 8）、&quot;strict 了就不需要再校验&quot;。</p>
+<h3 id="h3">记忆点</h3>
+<blockquote>
+<p><strong>重试只救&quot;可修复&quot;的错误；把&quot;原文档 + 失败结果 + 具体错误&quot;喂回去，超限交人工；语义错误要自己校验。</strong></p>
+</blockquote>
+<hr>
+<h2 id="h2">4.5 批处理策略设计（任务陈述 4.5）</h2>
+<h3 id="p">Message Batches API 档案（必背）</h3>
+<div class="tbl"><table><thead><tr>
+<th>特性</th>
+<th>数值</th>
+</tr>
+</thead><tbody><tr>
+<td>成本</td>
+<td><strong>50% 折扣</strong></td>
+</tr>
+<tr>
+<td>时效</td>
+<td><strong>最长 24 小时处理窗口，没有保证的延迟 SLA</strong>（可能更快，但不能依赖）</td>
+</tr>
+<tr>
+<td>关联</td>
+<td>每个请求带 <code>custom_id</code>，结果按它对应；通过轮询确认完成</td>
+</tr>
+<tr>
+<td>限制</td>
+<td><strong>不支持单个请求内的多轮工具调用</strong>（不能在请求中途执行工具再回传结果）</td>
+</tr>
+</tbody></table></div>
+<h3 id="h3">场景判断表</h3>
+<div class="tbl"><table><thead><tr>
+<th>场景</th>
+<th>选择</th>
+</tr>
+</thead><tbody><tr>
+<td>10 万份文档夜间抽取字段、周报、夜间生成测试（<strong>非阻塞、可容忍延迟</strong>）</td>
+<td><strong>Batches ✓</strong></td>
+</tr>
+<tr>
+<td><strong>合并前（pre-merge）检查</strong>等开发者在等结果的<strong>阻塞型</strong>流程</td>
+<td>同步 API（Batches ✗：无延迟保证）</td>
+</tr>
+<tr>
+<td>交互式聊天 / 需要工具调用的 agent 任务</td>
+<td>普通 API（Batches ✗）</td>
+</tr>
+</tbody></table></div>
+<h3 id="h3">📌 官方补充（Exam Guide v1.1）</h3>
+<ul>
+<li><strong>按 SLA 反推提交频率</strong>：官方示例——批处理最长 24 小时、业务承诺 30 小时 SLA，则按 <strong>4 小时窗口</strong>分批提交。（推算：最坏情况下，文档先等 ≤4 小时凑批，再加 ≤24 小时处理，共 ≤28 小时 ≤ 30 小时。这个算式是本资料的推演，官方只给出结论示例。）</li>
+<li><strong>失败处理</strong>：按 <code>custom_id</code> 找出失败文档，<strong>只重投失败的</strong>，并做针对性修改（如对超出上下文限制的文档<strong>分块</strong>），不是整批重跑</li>
+<li><strong>大批量前先抽样</strong>：先在一个样本集上改进提示，提高首轮成功率，减少反复重投的成本</li>
+</ul>
+<h3 id="h3">考点陷阱</h3>
+<ul>
+<li>把&quot;节省 50%&quot;当成唯一依据，把阻塞型 pre-merge 检查也迁到 Batches</li>
+<li>以&quot;通常很快&quot;为由依赖 Batches 完成时间（官方没有延迟 SLA）</li>
+<li>失败后整批重跑；大批量不先试样本</li>
+<li>streaming（超纲，且与批处理无关）、fine-tuning（超纲）</li>
+<li>&quot;循环同步调用&quot;（对可等待的任务白白放弃 50% 折扣）</li>
+</ul>
+<h3 id="h3">记忆点</h3>
+<blockquote>
+<p><strong>Batches：半价、最长 24 小时但无 SLA 保证、custom_id、单轮限定；阻塞流程不用，夜间/周报用；SLA 反推提交窗口；只重投失败项。</strong></p>
+</blockquote>
+<hr>
+<h2 id="h2">4.6 多实例与多遍审查架构（任务陈述 4.6）</h2>
+<h3 id="h3">官方定义（Exam Guide v1.1）</h3>
+<p><strong>多遍（multi-pass）审查</strong>：把大型审查<strong>拆成两类 pass</strong>——</p>
+<ol>
+<li><strong>逐文件的本地分析 pass</strong>：每个文件单独、聚焦地审查本地问题</li>
+<li><strong>单独的跨文件集成 pass</strong>：专门检查跨文件的数据流和一致性</li>
+</ol>
+<p><strong>目的</strong>：避免<strong>注意力稀释</strong>——一次塞进很多文件，会出现&quot;有的文件很细、有的很浅、明显 bug 漏掉、同一写法在一个文件被指为问题而在另一个文件被放行&quot;等前后矛盾的结果（样题 Q12 正是这个症状）。</p>
+<p><strong>多实例（multi-instance）审查</strong>：用<strong>第二个独立的 Claude 实例</strong>（没有生成者的推理上下文）来审查生成的代码。</p>
+<h3 id="h3">为什么要独立实例（自我审查的局限）</h3>
+<ul>
+<li>模型在<strong>生成时保留了推理上下文</strong>，在同一会话里<strong>不太会质疑自己的决定</strong></li>
+<li>官方明确：独立审查实例在发现细微问题上，比&quot;自我审查指令&quot;和&quot;扩展思考（extended thinking）&quot;<strong>更有效</strong></li>
+<li>所以&quot;同一会话末尾加一句&#39;请批判性地审查你写的代码&#39;&quot;不等于独立审查</li>
+</ul>
+<h3 id="p">📌 官方补充：带自报置信度的验证 pass</h3>
+<p>可以在验证 pass 中让模型对<strong>每条发现附上自报置信度</strong>，再用于<strong>校准过的审查路由</strong>（低置信度/含糊的转人工）。注意&quot;校准&quot;二字：<strong>必须用带标注的验证集校准阈值</strong>（见 D5 的 5.5），直接拿未校准的自评分数当开关仍是错误（模式 3）。</p>
+<h3 id="h3">共识投票为什么错</h3>
+<p>&quot;同一 PR 跑多次，只保留至少 N 次都出现的问题&quot;（模式 12）会<strong>压掉真实但只被间歇性发现的 bug</strong>（样题 Q12 的错误选项 D）。官方的立场只到这里。</p>
+<h3 id="h3">本资料的推论（官方没有明说，仅供设计参考）</h3>
+<ul>
+<li>多个独立 reviewer 之间互不看结果、汇总时<strong>取并集 + 人工复核分歧项</strong>，是避免上述损失的一种合理做法</li>
+<li>先粗筛、再对可疑项精审的&quot;<strong>漏斗式</strong>&quot;两遍结构是一种常见的<strong>成本优化设计</strong>——<strong>但它不是官方对 multi-pass 的定义</strong>。考题里问&quot;multi-pass 怎么拆&quot;，答案是<strong>逐文件本地 + 跨文件集成</strong>，不是漏斗</li>
+</ul>
+<h3 id="h3">考点拆解</h3>
+<p>CI 审查场景（场景 5）常在这里联动：4.1 的明确标准 + 3.6 的&quot;生成与审查分属独立会话&quot; + 本节的分 pass。症状识别：<strong>对大 PR 的深浅不一/前后矛盾 → 分 pass</strong>；<strong>自己写的代码自己审不出问题 → 独立实例</strong>；<strong>&quot;换更大上下文窗口&quot;→ 不解决注意力质量</strong>（模式 1）。</p>
+<h3 id="h3">记忆点</h3>
+<blockquote>
+<p><strong>大审查拆成&quot;逐文件 + 跨文件集成&quot;；自审有盲区，要用独立实例；投票取交集会丢间歇性真问题；自报置信度要校准后才能路由。</strong></p>
+</blockquote>
+<hr>
+<h2 id="h2">D4 必背清单</h2>
+<ul>
+<li><input disabled="" type="checkbox"> 明确标准 = 字段级四问（抽取）；审查 = 报告/跳过的类别清单 + 带代码示例的严重度标准</li>
+<li><input disabled="" type="checkbox"> &quot;保守一点&quot;&quot;只报高置信度问题&quot;不是明确标准；高误报类别可暂时关闭以恢复信任</li>
+<li><input disabled="" type="checkbox"> Few-shot：2–4 个针对模糊场景的示例、带&quot;为什么选它&quot;的推理，覆盖边界与&quot;可接受 vs 真问题&quot;</li>
+<li><input disabled="" type="checkbox"> 结构化输出 = tool use + JSON Schema；<code>tool_choice</code>：<code>auto</code>（可回文字）/ <code>any</code>（必调某工具）/ 强制指定工具</li>
+<li><input disabled="" type="checkbox"> 文档类型未知 + 多 schema → <code>any</code>；要某抽取先跑 → 强制指定工具</li>
+<li><input disabled="" type="checkbox"> <strong>strict 消除语法错误，不防语义错误</strong>（合计不符、值放错字段）</li>
+<li><input disabled="" type="checkbox"> 缺失 = nullable（防编造）；不用空串/0 冒充；enum + &quot;other&quot;+detail + &quot;unclear&quot;</li>
+<li><input disabled="" type="checkbox"> 校验-重试：带原文档 + 失败抽取 + 具体错误；限次；超限升级人工</li>
+<li><input disabled="" type="checkbox"> 源数据缺失不是可重试错误（模式 7）；<code>calculated_total</code> vs <code>stated_total</code>、<code>conflict_detected</code>、<code>detected_pattern</code></li>
+<li><input disabled="" type="checkbox"> Batches API：50% 折扣 / 最长 24h 且<strong>无延迟 SLA</strong> / custom_id / 无单请求内多轮工具调用</li>
+<li><input disabled="" type="checkbox"> 阻塞型（pre-merge）用同步，夜间/周报用 Batches；按 SLA 反推提交窗口；只重投失败项（超长则分块）；大批量前先抽样调提示</li>
+<li><input disabled="" type="checkbox"> 多遍审查 = 逐文件本地 pass + 跨文件集成 pass（防注意力稀释）</li>
+<li><input disabled="" type="checkbox"> 自审有盲区 → 独立实例（优于自审指令与扩展思考）；自报置信度需用标注集校准</li>
+<li><input disabled="" type="checkbox"> 跨运行投票取交集会丢间歇性真问题（模式 12）；永远不解析自由文本（模式 11）</li>
+</ul>
+<h2 id="h2">D4 自测（10 题，答案在最后）</h2>
+<p><strong>S1（单选）</strong> 要保证模型<strong>总是</strong>返回符合发票 schema 结构的对象，最可靠的机制是什么？</p>
+<ul>
+<li>A. 在提示词里写&quot;请严格按以下 JSON 格式输出&quot;，并附上每个字段的详细说明</li>
+<li>B. 给模型展示三个&quot;正确 JSON 输出&quot;的示例</li>
+<li>C. 把 schema 定义成工具的输入参数，用 tool_choice 强制调用该工具，并用 schema 校验器验证</li>
+<li>D. 让模型在代码块里输出 JSON，再用正则提取</li>
+</ul>
+<p><strong>S2（单选）</strong> 抽取任务中，文档经常不包含&quot;税号&quot;字段。schema 和提示词应该怎么处理？</p>
+<ul>
+<li>A. 该字段设为 nullable；缺失时返回 null 并在 notes 说明；禁止猜测</li>
+<li>B. 缺失时默认填 &quot;0&quot; 或 &quot;N/A&quot;</li>
+<li>C. 缺失时从输出中省略该字段</li>
+<li>D. 重试直到模型找到税号为止</li>
+</ul>
+<p><strong>S3（多选：Select TWO）</strong> 为&quot;工单类别&quot;字段设计 enum，下列哪两项是正确的设计？</p>
+<ul>
+<li>A. 模型无法分类时，允许它自由发明新的类别值</li>
+<li>B. enum 中包含 &quot;other&quot;，并另设一个可为 null 的 detail 字段，在选 &quot;other&quot; 时填具体描述</li>
+<li>C. 来源描述本身含糊时，在 enum 中加入 &quot;unclear&quot;，而不是强迫模型在相近类别间二选一</li>
+<li>D. detail 字段设为必填且非空，无论选哪个枚举值</li>
+</ul>
+<p><strong>S4（单选）</strong> 抽取的校验-重试循环中，哪种重试请求最有效？</p>
+<ul>
+<li>A. &quot;你的输出不对，请重试&quot;</li>
+<li>B. 只附上具体校验错误，不再重复原始文档（节省 token）</li>
+<li>C. 用完全相同的请求静默重试最多 10 次</li>
+<li>D. 附上原始文档、上一次失败的抽取结果和具体校验错误（如&quot;<code>total_amount</code> 是字符串 &#39;1,234.00&#39;，应为数字 1234.00&quot;）</li>
+</ul>
+<p><strong>S5（单选）</strong> 50 万条客服工单需要夜间批量做意图分类，单轮完成、无工具调用，次日早上前出结果即可。最经济的方案是？</p>
+<ul>
+<li>A. 循环同步调用 API，靠提高并发缩短总时间</li>
+<li>B. Message Batches API（50% 折扣、最长 24h 处理窗口、custom_id 关联结果）</li>
+<li>C. 换用更大的模型以缩短单次调用耗时</li>
+<li>D. 把多张工单拼成一个超长上下文，一次请求分类全部</li>
+</ul>
+<p><strong>S6（多选：Select TWO）</strong> 一个涉及 16 个文件的 PR 用单遍审查，结果深浅不一：有的文件反馈详尽，有的很敷衍，同一种写法在一个文件被指出、在另一个文件被放行。哪两项能改善？</p>
+<ul>
+<li>A. 按文件做聚焦的本地分析 pass，让每个文件获得一致的审查深度</li>
+<li>B. 同一 PR 完整审查三次，只保留至少两次都出现的问题</li>
+<li>C. 另设一个独立的跨文件集成 pass，专门检查跨文件的数据流与一致性</li>
+<li>D. 换成上下文窗口更大的模型，把全部文件一次放进去</li>
+</ul>
+<p><strong>S7（单选）</strong> CI 自动审查已上线。开发者开始忽略评论，因为&quot;注释是否准确&quot;类的指摘大量是误报，而安全类指摘大多准确。最有效的做法是什么？</p>
+<ul>
+<li>A. 在提示里加&quot;请保守，只报告你高度确信的问题&quot;</li>
+<li>B. 让模型为每条指摘自报 1–10 的置信度，低于阈值的自动丢弃</li>
+<li>C. 对同一 PR 审查三次，只保留至少两次都出现的指摘</li>
+<li>D. 把&quot;报告什么、跳过什么&quot;写成具体类别标准（如&quot;仅当注释所述行为与代码实际行为矛盾时才指摘&quot;；轻微风格与本地惯用写法不报），并暂时关闭误报最高的类别以恢复信任</li>
+</ul>
+<p><strong>S8（单选）</strong> 发票抽取已使用 tool use + strict JSON schema，不再有语法错误。但抽查发现：部分发票的明细行之和不等于总额，个别金额被填进了错误的字段。最有效的改进是什么？</p>
+<ul>
+<li>A. 换更大的模型提高抽取精度</li>
+<li>B. 增加语义校验：同时抽取 <code>calculated_total</code> 与 <code>stated_total</code> 并比对，不一致时标记（来源自相矛盾时用 <code>conflict_detected</code>），把具体差异反馈给模型重试或转人工</li>
+<li>C. 为每个字段加更严格的 pattern 与 enum 约束，使其&quot;无法&quot;写入错误值</li>
+<li>D. 在提示里强调&quot;明细之和必须等于总额&quot;，并重复三遍</li>
+</ul>
+<p><strong>S9（单选）</strong> 业务承诺：&quot;文档到达后 30 小时内交付分析结果&quot;。团队想用 Batches API 降本，已知批处理最长 24 小时，且无延迟保证。应如何设计提交？</p>
+<ul>
+<li>A. 每天收集一次文档，在一天结束时统一提交一批</li>
+<li>B. 放弃 Batches，每份文档到达就同步调用</li>
+<li>C. 按较短的时间窗口（如每 4 小时）提交一批，使&quot;最长凑批等待 + 最长 24 小时处理&quot;不超过 30 小时</li>
+<li>D. 每 12 小时提交一批，并假设批处理通常几小时就能完成</li>
+</ul>
+<p><strong>S10（单选）</strong> 团队让 Claude Code 在同一会话里先生成一个功能，再让它自查。自查几乎总说&quot;没问题&quot;，但人工评审发现了细微的逻辑缺陷。最有效的改进是什么？</p>
+<ul>
+<li>A. 用第二个独立的 Claude 实例审查生成的代码，该实例不带生成者的推理上下文</li>
+<li>B. 在同一会话中开启扩展思考，要求&quot;逐行批判性自查&quot;</li>
+<li>C. 在自查提示里强调&quot;假设代码一定有 bug，务必找出来&quot;</li>
+<li>D. 换更大的模型，仍在同一会话里自审</li>
+</ul>
+<hr>
+<h2 id="h2">D4 自测答案</h2>
+<p><strong>S1：C</strong> — tool use + schema + <code>tool_choice</code> + 校验，是保证<strong>结构合规</strong>最可靠的机制（4.3）。A/B 是提示层（概率性，模式 2）；D 是模式 11。注意：它保证的是结构，语义正确性仍需 S8 所述的语义校验。</p>
+<p><strong>S2：A</strong> — 缺失 = nullable + 说明原因，禁止猜测（4.1/4.3）；官方理由是 required 会迫使模型为满足 schema 而编造值。B 用假值掩盖缺失；C 省略字段会丢失&quot;找过但没有&quot;的信息；D 对&quot;源数据本来就没有&quot;的东西盲重试（模式 7）。</p>
+<p><strong>S3：B、C</strong> — &quot;other+detail&quot;（B）与 &quot;unclear&quot;（C）都是官方列出的 enum 设计手段。A 破坏枚举约束；D 错——选非 other 时 detail 应为 null，强制非空会诱导编造。</p>
+<p><strong>S4：D</strong> — 官方要求重试请求包含<strong>原始文档 + 失败抽取 + 具体错误</strong>（4.4），模型才能精准自我修正。A 无信息量；B 缺了原文档，模型无从对照修正；C 相同请求盲重试（模式 7）。</p>
+<p><strong>S5：B</strong> — 大批量 + 单轮 + 可等待 = Batches 的标准画像（4.5）。A 白白放弃 50% 折扣；C 是模式 1，且不改变成本结构；D 把所有工单塞进一个请求，既没有 <code>custom_id</code> 的逐条关联，也不是批处理的设计目的。对比：若这是&quot;合并前阻塞检查&quot;，Batches 就不适用（见 S9 及 4.5 判断表）。</p>
+<p><strong>S6：A、C</strong> — 官方 4.6 的标准拆法：<strong>逐文件本地 pass + 跨文件集成 pass</strong>，针对的是注意力稀释造成的深浅不一与前后矛盾。B 是模式 12（取交集会丢间歇性真 bug）；D 是模式 1——更大的上下文窗口不解决注意力质量问题。</p>
+<p><strong>S7：D</strong> — 官方 4.1：用具体的类别化标准（报什么/跳过什么）、带示例的严重度标准，并暂时关闭高误报类别以恢复信任。A 是笼统指令，官方明确它不能提升精确度；B 的自报置信度<strong>未经校准</strong>就拿来当开关（模式 3；校准需用标注验证集，见 4.6/5.5）；C 是模式 12。</p>
+<p><strong>S8：B</strong> — strict schema 只消除语法/结构错误，<strong>不防语义错误</strong>（4.3）。官方的自我校验设计是 <code>calculated_total</code> vs <code>stated_total</code>，来源自相矛盾用 <code>conflict_detected</code>（4.4）。A 是模式 1；C 更严的 schema 约束的仍是结构，无法判断&quot;值是否在语义上正确&quot;；D 是模式 2。</p>
+<p><strong>S9：C</strong> — 官方示例：24 小时处理 + 30 小时 SLA → 用 4 小时窗口分批提交（推算：4 + 24 = 28 ≤ 30）。A 最坏情况下等 24 小时再处理 24 小时，远超 30 小时；B 放弃了对可等待流程的 50% 折扣；D 的 12 + 24 = 36 &gt; 30，且依赖&quot;通常很快&quot;——Batches <strong>没有延迟保证</strong>。</p>
+<p><strong>S10：A</strong> — 官方 4.6：自审时模型保留着生成时的推理上下文，不太会质疑自己的决定；<strong>独立实例</strong>比&quot;自审指令&quot;和&quot;扩展思考&quot;更能发现细微问题。B 仍在同一上下文；C 是模式 2；D 同时踩模式 1 和同一会话自审的盲区。</p>
+<p><strong>正确答案分布（单选 8 题）</strong>：A×2（S2、S10）、B×2（S5、S8）、C×2（S1、S9）、D×2（S4、S7）；多选：S3 = B、C，S6 = A、C。</p>
+
+</main>
+</div>
+<script>
+(function(){var r=document.documentElement,b=document.getElementById('t');
+try{var s=localStorage.getItem('ccar-theme');if(s)r.setAttribute('data-theme',s)}catch(e){}
+b.addEventListener('click',function(){var d=r.getAttribute('data-theme');
+var cur=d||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
+var n=cur==='dark'?'light':'dark';r.setAttribute('data-theme',n);
+try{localStorage.setItem('ccar-theme',n)}catch(e){}})})();
+</script>
+</body>
+</html>

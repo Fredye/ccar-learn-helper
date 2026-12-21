@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>学习进度追踪 · CCAR-F</title>
+<style>
+:root{--bg:#fff;--fg:#1f2328;--muted:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--accent:#0969da;--quote:#eaf2fb;--code:#eff1f3}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1117;--fg:#e6edf3;--muted:#9198a1;--line:#3d444d;--soft:#151b23;--accent:#4493f8;--quote:#14233a;--code:#262c36}}
+:root[data-theme="dark"]{--bg:#0d1117;--fg:#e6edf3;--muted:#9198a1;--line:#3d444d;--soft:#151b23;--accent:#4493f8;--quote:#14233a;--code:#262c36}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.75 -apple-system,BlinkMacSystemFont,"Hiragino Sans","PingFang SC","Noto Sans CJK SC","Segoe UI",sans-serif}
+.wrap{max-width:60rem;margin:0 auto;padding:1.5rem 16px 4rem}
+.nav{display:flex;flex-wrap:wrap;gap:.4rem .9rem;align-items:center;padding:.6rem 0 1rem;border-bottom:1px solid var(--line);margin-bottom:1.5rem;font-size:.9rem}
+.nav a{color:var(--accent);text-decoration:none}.nav a:hover{text-decoration:underline}
+.nav .cur{font-weight:700;color:var(--fg)}
+.nav button{margin-left:auto;background:var(--soft);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:.25rem .7rem;cursor:pointer;font:inherit}
+h1,h2,h3,h4{line-height:1.35;margin:2rem 0 .8rem;scroll-margin-top:1rem}
+h1{font-size:1.9rem;border-bottom:1px solid var(--line);padding-bottom:.4rem;margin-top:.5rem}
+h2{font-size:1.45rem;border-bottom:1px solid var(--line);padding-bottom:.3rem}
+h3{font-size:1.2rem}h4{font-size:1.05rem}
+a{color:var(--accent)}
+p,ul,ol,blockquote,table,pre,details{margin:0 0 1rem}
+li{margin:.2rem 0}
+blockquote{margin-left:0;padding:.6rem 1rem;background:var(--quote);border-left:4px solid var(--accent);border-radius:0 6px 6px 0;color:var(--fg)}
+blockquote p:last-child{margin-bottom:0}
+code{background:var(--code);padding:.15em .4em;border-radius:5px;font:.88em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+pre{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:1rem;overflow-x:auto;line-height:1.5}
+pre code{background:none;padding:0;font-size:.85rem}
+.tbl{overflow-x:auto;margin:0 0 1rem}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--line);padding:.45rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--soft)}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--soft) 55%,transparent)}
+hr{border:0;border-top:1px solid var(--line);margin:2rem 0}
+details{border:1px solid var(--line);border-radius:8px;padding:.5rem 1rem;background:var(--soft)}
+summary{cursor:pointer;font-weight:600;color:var(--accent)}
+details[open] summary{margin-bottom:.5rem}
+input[type=checkbox]{margin-right:.4rem}
+li:has(>input[type=checkbox]){list-style:none;margin-left:-1.2rem}
+@media (max-width:600px){body{font-size:15px}h1{font-size:1.5rem}h2{font-size:1.25rem}}
+@media print{.nav button{display:none}details{border:0;background:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="nav"><a href="README.html">README</a><a href="01-核心考点详解.html">01 核心考点</a><a href="02-场景与答题技巧.html">02 场景与技巧</a><a href="03-练习题库.html">03 练习题库</a><span class="cur">进度</span><a href="review_report.html">审查报告</a><a href="study/D1-智能体架构与编排-详解.html">D1</a><a href="study/D2-工具设计与MCP集成-详解.html">D2</a><a href="study/D3-ClaudeCode配置与工作流-详解.html">D3</a><a href="study/D4-提示工程与结构化输出-详解.html">D4</a><a href="study/D5-上下文管理与可靠性-详解.html">D5</a><button id="t" type="button" aria-label="切换主题">◐ 主题</button></nav>
+<main>
+<h1 id="h1">学习进度追踪 · CCAR-F</h1>
+<blockquote>
+<p>每完成一项打勾；每次模考/测验后更新记录。对我说「更新进度」或「我完成了第 N 周」，我来帮你维护这份表。</p>
+</blockquote>
+<h2 id="h2">基本信息</h2>
+<div class="tbl"><table><thead><tr>
+<th>项目</th>
+<th>内容</th>
+</tr>
+</thead><tbody><tr>
+<td>目标考试</td>
+<td>Claude Certified Architect – Foundations（CCAR-F）</td>
+</tr>
+<tr>
+<td>报名状态</td>
+<td>☐ 已在 Partner Academy 确认注册前置条件（是否需 Partner Network——官方 Guide 未写） ☐ 已注册 ☐ 已预约 Pearson 考位</td>
+</tr>
+<tr>
+<td>考试日期</td>
+<td>＿＿＿＿＿（建议约在系统学习完成后 1–2 周）</td>
+</tr>
+<tr>
+<td>考试形式</td>
+<td>☐ OnVUE 在线监考 ☐ 线下考场</td>
+</tr>
+<tr>
+<td>考试语言</td>
+<td>＿＿＿＿＿（以 Pearson 预约页可选语言为准；官方 Guide 未记载语言选项）</td>
+</tr>
+<tr>
+<td>证件姓名核对</td>
+<td>☐ 证件姓名与注册姓名完全一致（姓名只能自助修改一次）</td>
+</tr>
+<tr>
+<td>当前基础</td>
+<td>主要用过 Claude 聊天/网页版（2026-12-19 自评）</td>
+</tr>
+<tr>
+<td>每周可投入</td>
+<td>≤5 小时</td>
+</tr>
+<tr>
+<td>采用计划</td>
+<td>⭐ 10 周基础版（见 README「你的专属计划」）</td>
+</tr>
+</tbody></table></div>
+<h2 id="h2">周计划进度（⭐ 10 周基础版 · 每周 ≤5 小时）</h2>
+<div class="tbl"><table><thead><tr>
+<th>周</th>
+<th>主题</th>
+<th>状态</th>
+<th>完成日期</th>
+<th>备注</th>
+</tr>
+</thead><tbody><tr>
+<td>1</td>
+<td>基础补课①：Claude Code 上手（安装/init/plan mode/自定义命令）</td>
+<td>☐</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>2</td>
+<td>基础补课②：Claude API 上手（首次调用/tool use/结构化输出）</td>
+<td>☐</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>3</td>
+<td>D4 提示工程与结构化输出（20%）</td>
+<td>☐</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>4</td>
+<td>D1 智能体架构与编排（27%）</td>
+<td>☐</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>5</td>
+<td>D2 工具设计与 MCP 集成（18%）</td>
+<td>☐</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>6</td>
+<td>D3 Claude Code 配置与工作流（20%）</td>
+<td>☐</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>7</td>
+<td>D5 上下文管理与可靠性（15%）+ 场景深挖①（场景 1–3）</td>
+<td>☐</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>8</td>
+<td>场景深挖②（场景 4–6）+ 考纲练习 + 官方 §9 样题 12 道 + 03 题库 24 题首测</td>
+<td>☐</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>9</td>
+<td>限时模考 #1 + 逐题复盘</td>
+<td>☐</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>10</td>
+<td>补弱 + 模考 #2 + 考前清单 → 赴考</td>
+<td>☐</td>
+<td></td>
+<td></td>
+</tr>
+</tbody></table></div>
+<p><strong>本周三件事</strong>：☐ 在 Partner Academy 点 Register 确认前置条件/语言/考位 ☐ 下载考纲读第 1–2 节+§9 样题 12 道 ☐ 安装 Claude Code 完成第一个任务</p>
+<h2 id="h2">领域掌握度自评（0–5，每次测验后更新）</h2>
+<div class="tbl"><table><thead><tr>
+<th>领域</th>
+<th>权重</th>
+<th>初始自评</th>
+<th>最近自评</th>
+<th>测验正确率</th>
+</tr>
+</thead><tbody><tr>
+<td>D1 Agentic Architecture &amp; Orchestration</td>
+<td>27%</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>D2 Tool Design &amp; MCP Integration</td>
+<td>18%</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>D3 Claude Code Config &amp; Workflows</td>
+<td>20%</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>D4 Prompt Eng &amp; Structured Output</td>
+<td>20%</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>D5 Context Mgmt &amp; Reliability</td>
+<td>15%</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody></table></div>
+<h2 id="h2">模考记录</h2>
+<div class="tbl"><table><thead><tr>
+<th>日期</th>
+<th>套数</th>
+<th>得分（/1000）</th>
+<th>D1</th>
+<th>D2</th>
+<th>D3</th>
+<th>D4</th>
+<th>D5</th>
+<th>最弱领域</th>
+<th>复盘完成</th>
+</tr>
+</thead><tbody><tr>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>☐</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>☐</td>
+</tr>
+</tbody></table></div>
+<p><strong>达标线</strong>：连续两套 ≥ 750。无单一领域 &lt; 60% 是<strong>自设的稳健性标准</strong>（官方合格与否只看总量表分 720，领域百分比仅供诊断）。</p>
+<h2 id="h2">官方 Exam Guide §9 样题（12 道，最接近真题）</h2>
+<div class="tbl"><table><thead><tr>
+<th>题号</th>
+<th>场景</th>
+<th>第一次</th>
+<th>复盘（做对的也要说明依据）</th>
+</tr>
+</thead><tbody><tr>
+<td>Q1–Q3</td>
+<td>客服解决智能体</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Q4–Q6</td>
+<td>Claude Code 代码生成</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Q7–Q9</td>
+<td>多智能体研究系统</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Q10–Q12</td>
+<td>CI 集成</td>
+<td></td>
+<td></td>
+</tr>
+</tbody></table></div>
+<h2 id="h2">错题本</h2>
+<blockquote>
+<p>格式：日期 | 题号/来源 | 领域 | 我选了什么 | 正确答案 | 踩中模式编号（见 02 文档） | 一句话总结</p>
+</blockquote>
+<div class="tbl"><table><thead><tr>
+<th>日期</th>
+<th>题目</th>
+<th>领域</th>
+<th>错因模式</th>
+<th>总结</th>
+</tr>
+</thead><tbody><tr>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody></table></div>
+<h2 id="h2">动手练习清单（考纲第 8 节风格）</h2>
+<ul>
+<li>☐ Agent SDK 完整 agentic loop（stop_reason 终止 + max-iterations）</li>
+<li>☐ PreToolUse hook 拒绝危险操作</li>
+<li>☐ 返回结构化错误（isError）的 MCP 工具</li>
+<li>☐ <code>.mcp.json</code> + 环境变量注入密钥</li>
+<li>☐ 真实项目配置 CLAUDE.md 三级结构 + 路径作用域规则</li>
+<li>☐ 自定义 command + skill</li>
+<li>☐ CI 中 <code>claude -p --output-format json --json-schema</code> 跑通</li>
+<li>☐ JSON Schema 校验-重试抽取管线</li>
+<li>☐ 升级规则表 + 交接摘要模板</li>
+</ul>
+
+</main>
+</div>
+<script>
+(function(){var r=document.documentElement,b=document.getElementById('t');
+try{var s=localStorage.getItem('ccar-theme');if(s)r.setAttribute('data-theme',s)}catch(e){}
+b.addEventListener('click',function(){var d=r.getAttribute('data-theme');
+var cur=d||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
+var n=cur==='dark'?'light':'dark';r.setAttribute('data-theme',n);
+try{localStorage.setItem('ccar-theme',n)}catch(e){}})})();
+</script>
+</body>
+</html>
